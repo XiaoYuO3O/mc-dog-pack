@@ -36,6 +36,11 @@ hash = "9eefd607e0d54ec444e798ccdeede1a09a3939440bd1e11c11b84c07a5134be2"
 metafile = true
 
 [[files]]
+file = "mods/embeddium.pw.toml"
+hash = "5ec0c37f3f4ad07a40c10376668bca80334ddb7ad2bab06eb4de8f7aac339c8e"
+metafile = true
+
+[[files]]
 file = "mods/epic-fight.pw.toml"
 hash = "fe036b31af9d3bd37f8e022b9f73f925080051717da8fd495749cd467603d7cd"
 metafile = true
@@ -58,6 +63,11 @@ metafile = true
 [[files]]
 file = "mods/improved-mobs.pw.toml"
 hash = "5aa379ba6fe1ebdda8bbe5f5af6a333cf9262ec63fd67ca41febcc885ac2d70f"
+metafile = true
+
+[[files]]
+file = "mods/jade.pw.toml"
+hash = "c4f7ed51a3ae247dbc909e59c6d2faf35a8b6989325ff984fed82d1c652be9c3"
 metafile = true
 
 [[files]]
@@ -86,8 +96,23 @@ hash = "67ac46fcf469627d8e3be8a71c6906fdd4826b067ba84f4b0bef6ec4e8941a35"
 metafile = true
 
 [[files]]
+file = "mods/obsidianui.pw.toml"
+hash = "fba2939765b7b4fdeaf0f01589ab562c806859ba10924c2dc2a9cdb8b05852b2"
+metafile = true
+
+[[files]]
+file = "mods/oculus.pw.toml"
+hash = "f83b253ca6a8e6f2f847952704da0e1fb00e65cbb10b7c9cb15d1a1780618da0"
+metafile = true
+
+[[files]]
 file = "mods/reliable-requiem.pw.toml"
 hash = "1cd37584374b5e4433508e2f72f43aeca1e619db1ef0ed399db3bdc4f48615bd"
+metafile = true
+
+[[files]]
+file = "mods/ryoamiclights.pw.toml"
+hash = "eb3e0a0e6ce67ec6164900d16a1ad9a6b72b5a3dcae42ef66a5ba2b75f8ececc"
 metafile = true
 
 [[files]]
@@ -148,4 +173,9 @@ metafile = true
 [[files]]
 file = "resourcepacks/ashen.pw.toml"
 hash = "db65cf57c1f3f96c6b3c05bfe6b9ba0aecaa2210e0003bcf0972f5c866a6134d"
+metafile = true
+
+[[files]]
+file = "shaderpacks/complementary-reimagined.pw.toml"
+hash = "49a78441f92ca290d17cbbb288c96e058f5cf34950b459eef79f92d002d7b80a"
 metafile = true

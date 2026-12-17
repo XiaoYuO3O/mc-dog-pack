@@ -1,0 +1,9 @@
+{
+  "iris.keybind.wireframe": "線框模式（僅限單人）",
+  "iris.keybinds": "Oculus 光影",
+  "iris.load.failure.generic": "Oculus 嘗試載入光影時發生問題；請將此情況回報給 Oculus 開發者。",
+  "iris.load.failure.shader": "光影包載入失敗！請將此錯誤回報給光影包作者。",
+  "iris.unsupported.iris": "Oculus",
+  "options.iris.colorSpace": "色彩空間",
+  "options.iris.colorSpace.sodium_tooltip": "要將畫面轉換過去的色彩空間，會套用在光影包之上。若不確定請使用 SRGB。"
+}

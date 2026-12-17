@@ -1,0 +1,8 @@
+{
+  "embeddium.conflicting_mod_list": "[{2}]",
+  "embeddium.options.added_by_mod_string": "由模組新增：%s",
+  "embeddium.options.fullscreen.resolution.tooltip": "控制遊戲在全螢幕模式下的解析度。",
+  "embeddium.options.use_quad_normals_for_lighting.name": "使用精確四邊形著色",
+  "embeddium.options.use_quad_normals_for_lighting.tooltip": "啟用後，Embeddium 會依據非原版方塊面實際朝向的法線方向進行著色，而非僅依軸向。在停用 Forge 實驗性光照管線時（建議停用以獲得最佳效能），這能提升光照品質。\n\n若已啟用實驗性光照管線，此選項不具效果。",
+  "embeddium.search_bar_empty": "搜尋選項..."
+}

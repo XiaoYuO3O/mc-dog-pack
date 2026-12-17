@@ -8,6 +8,7 @@
 4. 產生繁體中文資源包（本機用 OpenCC 把模組的簡中轉繁中，加上 mc-dog 手寫翻譯），
    並把遊戲語言設成繁體中文（options.txt 的 lang:zh_tw）。缺 OpenCC 時會自動 pip 安裝 opencc==1.4.2。
 4b. 依 pack/resourcepacks/*.pw.toml 從 Modrinth 下載材質包（核對 sha512）並啟用，排在繁中資源包下面。
+4c. 依 pack/shaderpacks/*.pw.toml 從 Modrinth 下載光影包（核對 sha512）並預設啟用（遊戲內按 K 可一鍵開關）。
 5. 在官方啟動器新增啟動檔「mc-dog 硬核伺服器」。
 6. 有伺服器位址時，把它寫進「多人遊戲」清單（servers.dat）。位址來源：
    --server 參數；或自動從 Tailscale 找名為 xiaoyu 的分享節點。
@@ -269,6 +270,74 @@ def enable_resourcepacks(game_dir: Path, names: list[str], old: list[str]) -> No
     p.write_text("\n".join(out) + "\n", encoding="utf-8")
 
 
+# ---------- 光影包 ----------
+def sync_shaderpacks(game_dir: Path) -> list[str]:
+    """依 pack/shaderpacks/*.pw.toml 下載光影包（核對 sha512），清掉本腳本以前裝、現在不要的。"""
+    sp_meta = PACK / "shaderpacks"
+    if not sp_meta.is_dir():
+        return []
+    wanted: dict[str, tuple[str, str, str]] = {}
+    for t in sorted(sp_meta.glob("*.pw.toml")):
+        with t.open("rb") as f:
+            meta = tomllib.load(f)
+        if meta.get("side", "both") == "server":
+            continue
+        d = meta["download"]
+        wanted[meta["filename"]] = (d["url"], d["hash-format"], d["hash"].lower())
+    sp = game_dir / "shaderpacks"
+    sp.mkdir(parents=True, exist_ok=True)
+    record = sp / MANAGED_RP
+    old = json.loads(record.read_text(encoding="utf-8")) if record.is_file() else []
+    for name in old:
+        if name not in wanted and (sp / name).is_file():
+            (sp / name).unlink()
+            log("清除", f"舊光影包 {name}")
+    for fname, (url, algo, h) in wanted.items():
+        download_verified(url, sp / fname, algo, h)
+    with record.open("w", encoding="utf-8", newline="\n") as fh:
+        fh.write(json.dumps(sorted(wanted), ensure_ascii=False) + "\n")
+    if wanted:
+        primary = next(iter(wanted))
+        enable_shaderpack(game_dir, primary, old)
+        log("OK", f"光影包已啟用：{primary}（遊戲內按 K 可一鍵開關）")
+    return list(wanted)
+
+
+def enable_shaderpack(game_dir: Path, shader_name: str, old: list[str]) -> None:
+    """透過 config/oculus.properties 預設啟用受管光影，但尊重玩家自行更換的非受管光影。"""
+    cfg = game_dir / "config" / "oculus.properties"
+    cfg.parent.mkdir(parents=True, exist_ok=True)
+    if not cfg.is_file():
+        with cfg.open("w", encoding="utf-8", newline="\n") as fh:
+            fh.write(f"shaderPack={shader_name}\nenableShaders=true\n")
+        return
+    lines = cfg.read_text(encoding="utf-8").splitlines()
+    cur_pack = None
+    for ln in lines:
+        if ln.startswith("shaderPack="):
+            cur_pack = ln.split("=", 1)[1].strip()
+            break
+    if cur_pack not in (None, "", *old):
+        return  # 玩家已改用自訂光影或保留原有設定
+    out = []
+    seen_pack = seen_enable = False
+    for ln in lines:
+        if ln.startswith("shaderPack="):
+            out.append(f"shaderPack={shader_name}")
+            seen_pack = True
+        elif ln.startswith("enableShaders="):
+            out.append("enableShaders=true")
+            seen_enable = True
+        else:
+            out.append(ln)
+    if not seen_pack:
+        out.append(f"shaderPack={shader_name}")
+    if not seen_enable:
+        out.append("enableShaders=true")
+    with cfg.open("w", encoding="utf-8", newline="\n") as fh:
+        fh.write("\n".join(out) + "\n")
+
+
 # ---------- 繁體中文 ----------
 OPENCC_SPEC = "opencc==1.4.2"  # 官方 BYVoid/OpenCC（Apache-2.0）
 
@@ -390,13 +459,15 @@ def main() -> int:
     sync_mods(a.game_dir)
     setup_zh_tw(a.game_dir)
     sync_resourcepacks(a.game_dir)
+    sync_shaderpacks(a.game_dir)
     add_profile(a.mc_dir, version_id, a.game_dir, a.xmx)
     ip = a.server or find_server_via_tailscale(a.server_host)
     if ip:
         write_servers_dat(a.game_dir, ip)
     print()
     log("完成", f"打開 Minecraft 啟動器 → 選「{PROFILE_NAME}」→ 開始遊戲 → 多人遊戲"
-        + (f" → 點「{SERVER_NAME}」" if ip else " → 新增伺服器，輸入主機給你的位址"))
+        + (f" → 點「{SERVER_NAME}」" if ip else " → 新增伺服器，輸入主機給你的位址")
+        + "（遊戲內按 K 可開關光影）")
     return 0
 
 
