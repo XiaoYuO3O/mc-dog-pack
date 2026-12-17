@@ -17,6 +17,7 @@
 ### 0. 前置條件（先確認）
 - 已安裝**官方 Minecraft 啟動器**，並用**正版帳號登入過一次**（會產生 `.minecraft/launcher_profiles.json`）
 - 有 `git` 與 **Python 3.11 以上**（含 `pip`；安裝時會用 `pip install --user opencc==1.4.2` 裝簡轉繁工具）
+- **Java 17 以上**（只用來執行 Forge 安裝檔）：用啟動器玩過一次 1.20.1 以上版本就會自帶；沒有時腳本會停下（`[阻擋]`）並給安裝指令——Windows `winget install EclipseAdoptium.Temurin.17.JRE`、macOS `brew install --cask temurin@17`
 
 ### 1. 安裝 Tailscale
 | 系統 | 指令 |
