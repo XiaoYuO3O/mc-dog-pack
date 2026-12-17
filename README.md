@@ -2,10 +2,13 @@
 
 給 2–5 位朋友一起玩的硬核生存模組包。伺服器由主機架設，朋友透過 **Tailscale** 私人網路連線（不對外開放通訊埠）。
 
-- **版本**：Minecraft **1.20.1**＋Forge **47.4.29**，共 19 個模組（全部來自 Modrinth，本倉庫不含任何 jar）
-- **生存守則**：溫度（Cold Sweat）＋口渴（Thirst Was Reclaimed）、**關閉自然回血**、死亡會掉物品
-- **死亡懲罰**：倒地 120 秒內隊友可救起（Hardcore Revival）；死亡重生後虛弱 3 分鐘（Reliable Requiem）
-- **戰鬥與冒險**：Epic Fight 動作戰鬥、YUNG's Better Dungeons、When Dungeons Arise、The Aether、The Undergarden、Biomes O' Plenty、Alex's Caves
+- **版本**：模組包 **0.2.0**，Minecraft **1.20.1**＋Forge **47.4.29**，共 28 個模組（玩家端裝 27 個，連鎖挖礦只裝在伺服器；全部來自 Modrinth，本倉庫不含任何 jar）
+- **語言**：遊戲預設**繁體中文**（安裝時在你的電腦產生繁中資源包）
+- **生存守則**：溫度（Cold Sweat）＋**四季**（Serene Seasons，夏熱冬冷）＋口渴（Thirst Was Reclaimed）；**不能徒手擼樹**（No Tree Punching，要先做燧石工具）；死亡會掉物品
+- **部位血量**（First Aid）：頭、身體、手、腳分開扣血；**不會自然回血**，只能靠**繃帶／藥品**、**睡覺**（回 25%）或**待在床或點燃的營火 3 格內休息**（脫離戰鬥 10 秒後，每 5 秒回半顆心）；藥水與金蘋果不回血
+- **死亡懲罰**：倒地 120 秒內隊友靠近按住即可救起（Hardcore Revival）；死亡重生後虛弱 3 分鐘（Reliable Requiem）
+- **戰鬥與冒險**：Epic Fight 動作戰鬥、YUNG's Better Dungeons、When Dungeons Arise、The Aether、The Undergarden、Biomes O' Plenty、Alex's Caves、Improved Mobs
+- **輔助**：JEI（合成表）、Xaero 小地圖＋世界地圖（伺服器關閉怪物雷達與洞穴透視）、Nemo's Inventory Sorting（背包整理）、連鎖挖礦（**蹲下**才觸發、一次最多 32 格、只限礦石與原木，且要用對的工具）
 
 ## 🤖 給 AI Agent：幫朋友裝好就能玩
 
@@ -13,7 +16,7 @@
 
 ### 0. 前置條件（先確認）
 - 已安裝**官方 Minecraft 啟動器**，並用**正版帳號登入過一次**（會產生 `.minecraft/launcher_profiles.json`）
-- 有 `git` 與 **Python 3.11 以上**
+- 有 `git` 與 **Python 3.11 以上**（含 `pip`；安裝時會用 `pip install --user opencc==1.4.2` 裝簡轉繁工具）
 
 ### 1. 安裝 Tailscale
 | 系統 | 指令 |
@@ -32,7 +35,7 @@ git clone https://github.com/XiaoYuO3O/mc-dog-pack.git
 cd mc-dog-pack
 python client/install_client.py
 ```
-腳本會：找 Java 17（優先用啟動器內建的）→ 從 Forge 官方網站安裝 Forge 47.4.29 → 從 Modrinth 下載 19 個模組並核對雜湊 → 在啟動器新增啟動檔「**mc-dog 硬核伺服器**」（使用獨立遊戲資料夾，不會動到其他模組包）→ 自動從 Tailscale 找到 `xiaoyu` 並加進多人遊戲清單。
+腳本會：找 Java 17（優先用啟動器內建的）→ 從 Forge 官方網站安裝 Forge 47.4.29 → 從 Modrinth 下載 27 個模組並核對雜湊 → 產生繁中資源包 `mc-dog-zh_tw` 並把遊戲語言設成繁體中文 → 在啟動器新增啟動檔「**mc-dog 硬核伺服器**」（使用獨立遊戲資料夾，不會動到其他模組包）→ 自動從 Tailscale 找到 `xiaoyu` 並加進多人遊戲清單。
 
 找不到伺服器時，向主機要位址（`100.x.y.z`）後改用：
 ```bash
@@ -45,7 +48,9 @@ python client/install_client.py --server 100.x.y.z
 > 伺服器有白名單：第一次連線前，請把你的 **Minecraft 玩家名稱**告訴主機。
 
 ### 更新模組包
-主機更新後，在本倉庫資料夾執行 `git pull`，再跑一次 `python client/install_client.py` 即可（會自動清掉舊模組）。
+主機更新後，在本倉庫資料夾執行 `git pull`，再跑一次 `python client/install_client.py` 即可（會自動清掉舊模組）。**模組包版本和伺服器不一致就進不去**，例如從 0.1.0 升到 0.2.0 一定要重跑。
+
+> OpenCC 裝不起來（例如 macOS 的 Homebrew Python 不允許 `pip --user`）時，腳本只會提醒、照樣完成安裝，只是部分模組會顯示英文；不影響連線。
 
 ## 🔒 Agent 安全守則
 - **不要**開啟 Tailscale 的 Exit Node、Subnet routes、Funnel，也不要改 DNS 設定。

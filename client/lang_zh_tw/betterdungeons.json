@@ -1,0 +1,19 @@
+{
+ "A Special Addition": "特別的收藏",
+ "Banner of Decay": "凋零旗幟",
+ "Banner of Pork": "豬肉旗幟",
+ "Banner of Rage": "狂怒旗幟",
+ "Find a Small Nether Dungeon": "找到一座小型地獄地城",
+ "Small Nether Dungeons are currently disabled by default. You can enable them in the mod's config.": "小型地獄地城目前預設為停用，可在模組設定中啟用。",
+ "text.autoconfig.betterdungeons-fabric-1_20.option.betterDungeons.smallNetherDungeon": "小型地獄地城",
+ "text.autoconfig.betterdungeons-fabric-1_20.option.betterDungeons.smallNetherDungeon.@Tooltip": "小型地獄地城",
+ "text.autoconfig.betterdungeons-fabric-1_20.option.betterDungeons.smallNetherDungeon.bannerMaxCount": "小型地獄地城旗幟數量上限",
+ "text.autoconfig.betterdungeons-fabric-1_20.option.betterDungeons.smallNetherDungeon.bannerMaxCount.@Tooltip[0]": "單一小型地獄地城最多能生成的旗幟數量。",
+ "text.autoconfig.betterdungeons-fabric-1_20.option.betterDungeons.smallNetherDungeon.bannerMaxCount.@Tooltip[1]": "預設：2",
+ "text.autoconfig.betterdungeons-fabric-1_20.option.betterDungeons.smallNetherDungeon.blazesDropBlazeRods": "生怪磚的烈焰使者掉落烈焰桿",
+ "text.autoconfig.betterdungeons-fabric-1_20.option.betterDungeons.smallNetherDungeon.blazesDropBlazeRods.@Tooltip": "小型地獄地城生成的烈焰使者是否有機率掉落烈焰桿。",
+ "text.autoconfig.betterdungeons-fabric-1_20.option.betterDungeons.smallNetherDungeon.enabled": "啟用小型地獄地城",
+ "text.autoconfig.betterdungeons-fabric-1_20.option.betterDungeons.smallNetherDungeon.enabled.@Tooltip": "是否生成小型地獄地城。",
+ "text.autoconfig.betterdungeons-fabric-1_20.option.betterDungeons.smallNetherDungeon.witherSkeletonsDropWitherSkulls": "生怪磚的凋零骷髏掉落頭顱",
+ "text.autoconfig.betterdungeons-fabric-1_20.option.betterDungeons.smallNetherDungeon.witherSkeletonsDropWitherSkulls.@Tooltip": "小型地獄地城生成的凋零骷髏是否會掉落凋零骷髏頭顱。"
+}

@@ -1,0 +1,13 @@
+name = "FIrst Aid New"
+filename = "firstaid-1.3.7+forge1.20.1.jar"
+side = "both"
+
+[download]
+url = "https://cdn.modrinth.com/data/yNbhkSj2/versions/vbEMPuvl/firstaid-1.3.7%2Bforge1.20.1.jar"
+hash-format = "sha512"
+hash = "f5fcec66639c79b218c35543a8a928b418e0a3ac2ea8246a069cb1aa838b940259d03116e06617f9c7c9e202120b2d81540d70701a601dc3e5dd867f7063ccbb"
+
+[update]
+[update.modrinth]
+mod-id = "yNbhkSj2"
+version = "vbEMPuvl"

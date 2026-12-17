@@ -1,0 +1,129 @@
+#!/usr/bin/env python3
+"""mc-dog 繁體中文資源包產生器（在每位玩家自己的電腦上執行，不散布模組作者的翻譯）。
+
+每個模組、每個命名空間的 zh_tw 依序採用：
+  1. 模組 jar 內建的 zh_tw.json（作者官方翻譯，資源包不覆蓋）
+  2. mc-dog 手寫翻譯 client/lang_zh_tw/<命名空間>.json
+  3. 模組 jar 內建 zh_cn.json 經 OpenCC（s2twp：簡轉繁＋台灣慣用詞）轉換
+產出資源包 <遊戲資料夾>/resourcepacks/mc-dog-zh_tw/，語言檔在 Minecraft 會跟 jar 內的逐鍵合併。
+
+也被 scripts/check_lang.py 匯入來計算覆蓋率（rubric 第 8 條）。
+"""
+from __future__ import annotations
+
+import io
+import json
+import re
+import shutil
+import zipfile
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+HAND_DIR = HERE / "lang_zh_tw"
+PACK_NAME = "mc-dog-zh_tw"
+PACK_FORMAT = 15  # Minecraft 1.20.1 資源包格式
+LANG_RE = re.compile(r"^assets/([^/]+)/lang/(en_us|zh_tw|zh_cn)\.json$")
+
+
+def _read_lang(raw: bytes) -> dict[str, str]:
+    try:
+        data = json.loads(raw.decode("utf-8-sig"))
+    except (UnicodeDecodeError, json.JSONDecodeError):
+        return {}
+    return {k: v for k, v in data.items() if isinstance(k, str) and isinstance(v, str)} if isinstance(data, dict) else {}
+
+
+def _scan_zip(zf: zipfile.ZipFile, out: dict[str, dict[str, dict[str, str]]], depth: int = 0) -> None:
+    for name in zf.namelist():
+        m = LANG_RE.match(name)
+        if m:
+            ns, lang = m.groups()
+            out.setdefault(ns, {}).setdefault(lang, {}).update(_read_lang(zf.read(name)))
+        elif depth < 2 and name.startswith("META-INF/jarjar/") and name.endswith(".jar"):
+            with zipfile.ZipFile(io.BytesIO(zf.read(name))) as inner:
+                _scan_zip(inner, out, depth + 1)
+
+
+def mod_langs(jar: Path) -> dict[str, dict[str, dict[str, str]]]:
+    """{命名空間: {"en_us"|"zh_tw"|"zh_cn": {鍵: 文字}}}，含 jar-in-jar 內嵌模組。"""
+    out: dict[str, dict[str, dict[str, str]]] = {}
+    with zipfile.ZipFile(jar) as zf:
+        _scan_zip(zf, out)
+    return out
+
+
+def hand_translations(ns: str) -> dict[str, str]:
+    p = HAND_DIR / f"{ns}.json"
+    return _read_lang(p.read_bytes()) if p.is_file() else {}
+
+
+def merge_namespace(ns: str, langs: dict[str, dict[str, str]], s2tw=None) -> dict[str, str]:
+    """回傳資源包要補上的 zh_tw 鍵（jar 已有 zh_tw 的鍵不放，避免蓋掉官方翻譯）。"""
+    en, tw, cn = langs.get("en_us", {}), langs.get("zh_tw", {}), langs.get("zh_cn", {})
+    hand = hand_translations(ns)
+    extra: dict[str, str] = {}
+    for key in en:
+        if key in tw:
+            continue
+        if key in hand:
+            extra[key] = hand[key]
+        elif key in cn and s2tw is not None:
+            extra[key] = s2tw(cn[key])
+    return extra
+
+
+def load_converter():
+    try:
+        import opencc  # 官方 BYVoid/OpenCC，pip 套件名 opencc
+    except ImportError:
+        return None
+    return opencc.OpenCC("s2twp").convert
+
+
+def build(mods_dir: Path, game_dir: Path) -> tuple[Path, int, int]:
+    """產生資源包，回傳（資源包路徑、命名空間數、補上的鍵數）。"""
+    s2tw = load_converter()  # 沒有 OpenCC 時只放手寫翻譯，簡中轉繁中的部分會缺
+    dest = game_dir / "resourcepacks" / PACK_NAME
+    if dest.exists():
+        shutil.rmtree(dest)
+    n_ns = n_keys = 0
+    for jar in sorted(mods_dir.glob("*.jar")):
+        for ns, langs in mod_langs(jar).items():
+            extra = merge_namespace(ns, langs, s2tw)
+            if not extra:
+                continue
+            f = dest / "assets" / ns / "lang" / "zh_tw.json"
+            f.parent.mkdir(parents=True, exist_ok=True)
+            f.write_text(json.dumps(extra, ensure_ascii=False, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+            n_ns += 1
+            n_keys += len(extra)
+    meta = {"pack": {"pack_format": PACK_FORMAT, "description": "mc-dog 繁體中文（本機產生）"}}
+    dest.mkdir(parents=True, exist_ok=True)
+    (dest / "pack.mcmeta").write_text(json.dumps(meta, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    return dest, n_ns, n_keys
+
+
+def set_options(game_dir: Path) -> None:
+    """options.txt：語言設成 zh_tw，並把繁中資源包放進啟用清單（保留玩家其他設定）。"""
+    p = game_dir / "options.txt"
+    lines = p.read_text(encoding="utf-8").splitlines() if p.is_file() else []
+    entry = f"file/{PACK_NAME}"
+    out, seen_lang, seen_rp = [], False, False
+    for ln in lines:
+        if ln.startswith("lang:"):
+            ln, seen_lang = "lang:zh_tw", True
+        elif ln.startswith("resourcePacks:"):
+            seen_rp = True
+            try:
+                packs = json.loads(ln.split(":", 1)[1])
+            except json.JSONDecodeError:
+                packs = ["vanilla"]
+            if entry not in packs:
+                packs.append(entry)  # 清單後面的優先權較高
+            ln = "resourcePacks:" + json.dumps(packs)
+        out.append(ln)
+    if not seen_lang:
+        out.append("lang:zh_tw")
+    if not seen_rp:
+        out.append("resourcePacks:" + json.dumps(["vanilla", entry]))
+    p.write_text("\n".join(out) + "\n", encoding="utf-8")

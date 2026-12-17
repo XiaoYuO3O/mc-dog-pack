@@ -36,6 +36,11 @@ hash = "fe036b31af9d3bd37f8e022b9f73f925080051717da8fd495749cd467603d7cd"
 metafile = true
 
 [[files]]
+file = "mods/first-aid-new.pw.toml"
+hash = "2e64c35ea428c1ef0700725819c563595947aeff1244e7c0eda07a9283263dfc"
+metafile = true
+
+[[files]]
 file = "mods/glitchcore.pw.toml"
 hash = "71f185e62d546881244d4b5a213ebc3d2d6df14b0218c0e5dd6426fcb22cb55f"
 metafile = true
@@ -51,13 +56,43 @@ hash = "5aa379ba6fe1ebdda8bbe5f5af6a333cf9262ec63fd67ca41febcc885ac2d70f"
 metafile = true
 
 [[files]]
+file = "mods/jei.pw.toml"
+hash = "3800e75f8e663c44bb5714d3400d0edfb751163494eaf1db05b57ebd7af46e93"
+metafile = true
+
+[[files]]
+file = "mods/mezzconfig.pw.toml"
+hash = "1ec6404bf7c852cb2c98979ca7e9dfe0db83c88b5a5ac4df4eb62a51b632c6d9"
+metafile = true
+
+[[files]]
 file = "mods/mob-ai-tweaks.pw.toml"
 hash = "d6291c28b8831540c630628cb16edeccb70699d6a17cc87de1b36c9a533b0c49"
 metafile = true
 
 [[files]]
+file = "mods/nemos-inventory-sorting.pw.toml"
+hash = "0cfa2fcdb137ec917985f166297178e810b89ca9b15468d9a331af00bfcd10dd"
+metafile = true
+
+[[files]]
+file = "mods/no-tree-punching.pw.toml"
+hash = "67ac46fcf469627d8e3be8a71c6906fdd4826b067ba84f4b0bef6ec4e8941a35"
+metafile = true
+
+[[files]]
 file = "mods/reliable-requiem.pw.toml"
 hash = "1cd37584374b5e4433508e2f72f43aeca1e619db1ef0ed399db3bdc4f48615bd"
+metafile = true
+
+[[files]]
+file = "mods/serene-seasons.pw.toml"
+hash = "23ef0c67ed600fb75d47161cdbe43b860837afe9d1f3012c44f3e7eb13bdd1e5"
+metafile = true
+
+[[files]]
+file = "mods/server-side-vein-miner.pw.toml"
+hash = "e2d30e29b91f8c52a567bcfd51dbd741f7d3beaeb5fb8cc44868a556c8bb939d"
 metafile = true
 
 [[files]]
@@ -83,6 +118,16 @@ metafile = true
 [[files]]
 file = "mods/when-dungeons-arise.pw.toml"
 hash = "1901cefc095dfaeafb78fc34610febb36f9e4a0ae32f7b96f484f0dacc94c681"
+metafile = true
+
+[[files]]
+file = "mods/xaeros-minimap.pw.toml"
+hash = "7f87fe777d2f09bf5f19f06dc69b60023bc8caf34cba74ab6b62005cf184b348"
+metafile = true
+
+[[files]]
+file = "mods/xaeros-world-map.pw.toml"
+hash = "5290b1a5c4624ba20a080385052eb55cfdc42170dfc5cd5aeecd570115d5f947"
 metafile = true
 
 [[files]]

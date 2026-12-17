@@ -5,8 +5,10 @@
 2. 從 Forge 官方 maven 下載安裝檔（核對 sha256），以 --installClient 安裝到 .minecraft。
    Forge 安裝檔會改寫啟動器裡名為「forge」的啟動檔；本腳本會先備份，安裝後還原原本那筆。
 3. 建立獨立遊戲資料夾（不碰你其他模組包），依 pack/mods/*.pw.toml 從 Modrinth 下載模組並核對 sha512。
-4. 在官方啟動器新增啟動檔「mc-dog 硬核伺服器」。
-5. 有伺服器位址時，把它寫進「多人遊戲」清單（servers.dat）。位址來源：
+4. 產生繁體中文資源包（本機用 OpenCC 把模組的簡中轉繁中，加上 mc-dog 手寫翻譯），
+   並把遊戲語言設成繁體中文（options.txt 的 lang:zh_tw）。缺 OpenCC 時會自動 pip 安裝 opencc==1.4.2。
+5. 在官方啟動器新增啟動檔「mc-dog 硬核伺服器」。
+6. 有伺服器位址時，把它寫進「多人遊戲」清單（servers.dat）。位址來源：
    --server 參數；或自動從 Tailscale 找名為 xiaoyu 的分享節點。
 
 用法（在本倉庫根目錄執行）：
@@ -207,6 +209,40 @@ def sync_mods(game_dir: Path) -> int:
     return len(wanted)
 
 
+# ---------- 繁體中文 ----------
+OPENCC_SPEC = "opencc==1.4.2"  # 官方 BYVoid/OpenCC（Apache-2.0）
+
+
+def ensure_opencc() -> bool:
+    try:
+        import opencc  # noqa: F401
+        return True
+    except ImportError:
+        pass
+    log("安裝", f"{OPENCC_SPEC}（官方 BYVoid/OpenCC，用來把簡體中文轉成台灣繁體）")
+    r = subprocess.run([sys.executable, "-m", "pip", "install", "--user", OPENCC_SPEC],
+                       capture_output=True, text=True, encoding="utf-8", errors="replace")
+    if r.returncode != 0:
+        log("警告", "OpenCC 安裝失敗，這次只套用手寫翻譯。可手動執行：\n"
+            f"    {sys.executable} -m pip install --user {OPENCC_SPEC}\n  再重跑本腳本。")
+        return False
+    import importlib
+    import site
+    importlib.invalidate_caches()
+    if site.getusersitepackages() not in sys.path:
+        sys.path.append(site.getusersitepackages())
+    return True
+
+
+def setup_zh_tw(game_dir: Path) -> None:
+    has_opencc = ensure_opencc()
+    import zh_tw_pack as zp
+    dest, n_ns, n_keys = zp.build(game_dir / "mods", game_dir)
+    zp.set_options(game_dir)
+    log("OK", f"繁中資源包 {dest.name}：{n_ns} 個命名空間、補上 {n_keys} 條翻譯"
+        + ("" if has_opencc else "（未含簡轉繁）") + "；遊戲語言已設為繁體中文")
+
+
 # ---------- 啟動檔 ----------
 def add_profile(mc_dir: Path, version_id: str, game_dir: Path, xmx: str) -> None:
     now = time.strftime("%Y-%m-%dT%H:%M:%S.000Z", time.gmtime())
@@ -292,6 +328,7 @@ def main() -> int:
     log("OK", f"Java：{java}")
     version_id = install_forge(java, a.mc_dir, v["minecraft"], v["forge"])
     sync_mods(a.game_dir)
+    setup_zh_tw(a.game_dir)
     add_profile(a.mc_dir, version_id, a.game_dir, a.xmx)
     ip = a.server or find_server_via_tailscale(a.server_host)
     if ip:

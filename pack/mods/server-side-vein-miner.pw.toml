@@ -1,0 +1,13 @@
+name = "Server-side Vein Miner & Tunneler"
+filename = "svmm-1.20.1-2.0.0.2.jar"
+side = "server"
+
+[download]
+url = "https://cdn.modrinth.com/data/ejJQJnIT/versions/QX4MvrDT/svmm-1.20.1-2.0.0.2.jar"
+hash-format = "sha512"
+hash = "8c187d1556ab0f84d00c1ab297e026ac659a4623af71b668cf3259d59281d7cad96c1b7a5a14105ac4618fb7bd03d69a170e4399cdc7c3970c69ed3e0be4aa77"
+
+[update]
+[update.modrinth]
+mod-id = "ejJQJnIT"
+version = "QX4MvrDT"

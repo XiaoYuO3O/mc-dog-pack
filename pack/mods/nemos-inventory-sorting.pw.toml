@@ -1,0 +1,13 @@
+name = "Nemo's Inventory Sorting"
+filename = "nemos-inventory-sorting-Forge-1.20.1-1.22.1-all.jar"
+side = "client"
+
+[download]
+url = "https://cdn.modrinth.com/data/JHgf35QL/versions/eB1GcOMu/nemos-inventory-sorting-Forge-1.20.1-1.22.1-all.jar"
+hash-format = "sha512"
+hash = "dc8768d13cb5bcffc1acabc4106d76ef2c1054b777a84c728bc11810e40a38bf89d3e162c0826a5912f0f227ae60cf68455c386f309140dbd0db76766c2e33ae"
+
+[update]
+[update.modrinth]
+mod-id = "JHgf35QL"
+version = "eB1GcOMu"

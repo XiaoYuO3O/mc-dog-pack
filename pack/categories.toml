@@ -1,5 +1,5 @@
-# rubric 第 2 條的輸入：8 個必備類別 → 採用的 packwiz 模組 slug（對應 mods/<slug>.pw.toml）
-# 由 scripts/check_pack.py --categories 檢查；類別 ID 不可增減（rubric rev 1 凍結為 8 類）
+# rubric 第 2 條的輸入：11 個必備類別 → 採用的 packwiz 模組 slug（對應 mods/<slug>.pw.toml）
+# 由 scripts/check_pack.py --categories 檢查；類別 ID 不可增減（rubric rev 2 凍結為 11 類）
 
 [required]
 temperature = ["cold-sweat"]
@@ -10,10 +10,17 @@ action_combat = ["epic-fight"]
 dungeons = ["yungs-better-dungeons", "when-dungeons-arise"]
 dimensions = ["aether", "the-undergarden"]
 biomes = ["biomes-o-plenty", "alexs-caves"]
+seasons = ["serene-seasons"]
+no_tree_punching = ["no-tree-punching"]
+body_health = ["first-aid-new"]
 
 # 選配（不在 rubric 必備範圍）
 [optional]
 mob_buff = ["improved-mobs", "mob-ai-tweaks"]
+recipe_viewer = ["jei"]
+minimap = ["xaeros-minimap", "xaeros-world-map"]
+inventory_sorting = ["nemos-inventory-sorting"]
+vein_mining = ["server-side-vein-miner"]
 
 [labels]
 temperature = "溫度"
@@ -24,4 +31,11 @@ action_combat = "動作戰鬥"
 dungeons = "地牢遺跡結構"
 dimensions = "新維度"
 biomes = "生態域"
+seasons = "四季"
+no_tree_punching = "禁止徒手擼樹"
+body_health = "部位血量"
 mob_buff = "原版強化怪物"
+recipe_viewer = "合成表查看"
+minimap = "小地圖（公平模式）"
+inventory_sorting = "背包整理"
+vein_mining = "連鎖挖礦（限制版）"
