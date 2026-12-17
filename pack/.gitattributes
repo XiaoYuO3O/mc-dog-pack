@@ -1,0 +1,2 @@
+# packwiz 的 index.toml 記錄的是 LF 版本的雜湊；checkout 轉成 CRLF 會讓雜湊對不上
+* text eol=lf

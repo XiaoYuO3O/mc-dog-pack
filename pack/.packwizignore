@@ -1,0 +1,4 @@
+categories.toml
+excluded.toml
+*.mrpack
+.gitattributes

@@ -1,0 +1,13 @@
+name = "mc-dog"
+author = "XiaoYuO3O"
+version = "0.1.0"
+pack-format = "packwiz:1.1.0"
+
+[index]
+file = "index.toml"
+hash-format = "sha256"
+hash = "228ebfd2a0a69e037d96a5835598dd0b9299fbf900152abab740f86ceb499018"
+
+[versions]
+forge = "47.4.29"
+minecraft = "1.20.1"

@@ -1,0 +1,13 @@
+name = "Mob AI Tweaks"
+filename = "mob-ai-tweaks-1.11.5-1.20.1.jar"
+side = "both"
+
+[download]
+url = "https://cdn.modrinth.com/data/egIM2bKK/versions/9CjRzizZ/mob-ai-tweaks-1.11.5-1.20.1.jar"
+hash-format = "sha512"
+hash = "a9dfd7f2162302294666d834b5806fb0f47be379dedc86d8f57b78f3c14bbccc51b07b68b5a1ef4ef25b4883ec57a87f6602f18a09074994e67796df4e7d3b12"
+
+[update]
+[update.modrinth]
+mod-id = "egIM2bKK"
+version = "9CjRzizZ"

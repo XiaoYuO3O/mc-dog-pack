@@ -1,0 +1,13 @@
+name = "Reliable Requiem"
+filename = "reliable_requiem-2.2.0+1.20.1-forge.jar"
+side = "both"
+
+[download]
+url = "https://cdn.modrinth.com/data/a744zhJU/versions/8wQknezE/reliable_requiem-2.2.0%2B1.20.1-forge.jar"
+hash-format = "sha512"
+hash = "2e4a44e782d6184b963a8794ff8daec0c3f17476c3c4ebecd4603520c5a188af4263faa8b11cd15b6b330e8d4898b16505550775f675bf3812508da672f87aa1"
+
+[update]
+[update.modrinth]
+mod-id = "a744zhJU"
+version = "8wQknezE"

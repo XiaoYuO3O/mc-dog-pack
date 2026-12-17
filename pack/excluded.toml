@@ -1,0 +1,23 @@
+# rubric 第 3 條的輸入：會讓「死了去撿就好」回來的模組，一律不得進模組包
+# 由 scripts/check_pack.py --rules 檢查：slug 黑名單 ＋ 名稱關鍵字（不分大小寫，比對 pw.toml 的 name 與 filename）
+
+slugs = [
+  "corpse",
+  "gravestone-mod",
+  "yigd",
+  "universal-graves",
+  "forgotten-graves",
+  "tombstone",
+  "keep-inventory",
+  "soulbound",
+]
+
+keywords = [
+  "grave",
+  "tomb",
+  "corpse",
+  "keep inventory",
+  "keepinventory",
+  "soulbound",
+  "death chest",
+]

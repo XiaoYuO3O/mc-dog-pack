@@ -1,0 +1,27 @@
+# rubric 第 2 條的輸入：8 個必備類別 → 採用的 packwiz 模組 slug（對應 mods/<slug>.pw.toml）
+# 由 scripts/check_pack.py --categories 檢查；類別 ID 不可增減（rubric rev 1 凍結為 8 類）
+
+[required]
+temperature = ["cold-sweat"]
+thirst = ["thirst-was-reclaimed"]
+revive = ["hardcore-revival"]
+death_weakness = ["reliable-requiem"]
+action_combat = ["epic-fight"]
+dungeons = ["yungs-better-dungeons", "when-dungeons-arise"]
+dimensions = ["aether", "the-undergarden"]
+biomes = ["biomes-o-plenty", "alexs-caves"]
+
+# 選配（不在 rubric 必備範圍）
+[optional]
+mob_buff = ["improved-mobs", "mob-ai-tweaks"]
+
+[labels]
+temperature = "溫度"
+thirst = "口渴"
+revive = "倒地互救"
+death_weakness = "死亡虛弱期"
+action_combat = "動作戰鬥"
+dungeons = "地牢遺跡結構"
+dimensions = "新維度"
+biomes = "生態域"
+mob_buff = "原版強化怪物"

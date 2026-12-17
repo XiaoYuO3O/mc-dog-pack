@@ -1,0 +1,312 @@
+"""mc-dog 用戶端一鍵安裝（Windows / macOS / Linux，搭配官方 Minecraft 啟動器）。
+
+做的事：
+1. 找 Java 17+（用來執行 Forge 安裝檔；會優先使用官方啟動器內建的 Java）。
+2. 從 Forge 官方 maven 下載安裝檔（核對 sha256），以 --installClient 安裝到 .minecraft。
+   Forge 安裝檔會改寫啟動器裡名為「forge」的啟動檔；本腳本會先備份，安裝後還原原本那筆。
+3. 建立獨立遊戲資料夾（不碰你其他模組包），依 pack/mods/*.pw.toml 從 Modrinth 下載模組並核對 sha512。
+4. 在官方啟動器新增啟動檔「mc-dog 硬核伺服器」。
+5. 有伺服器位址時，把它寫進「多人遊戲」清單（servers.dat）。位址來源：
+   --server 參數；或自動從 Tailscale 找名為 mc-dog 的分享節點。
+
+用法（在本倉庫根目錄執行）：
+    python client/install_client.py                 # 自動從 Tailscale 找伺服器
+    python client/install_client.py --server 100.x.y.z
+執行前請先「完全關閉」Minecraft 啟動器（它關閉時會覆寫啟動檔設定）。
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+import platform
+import shutil
+import struct
+import subprocess
+import sys
+import tempfile
+import time
+import tomllib
+import urllib.request
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parent.parent
+PACK = REPO / "pack"
+MAVEN = "https://maven.minecraftforge.net/net/minecraftforge/forge"
+UA = {"User-Agent": "mc-dog-client-installer/0.1"}
+PROFILE_ID = "mc-dog"
+PROFILE_NAME = "mc-dog 硬核伺服器"
+SERVER_NAME = "mc-dog 硬核伺服器"
+GC_ARGS = "-XX:+UseG1GC -XX:+UnlockExperimentalVMOptions -XX:G1NewSizePercent=20 -XX:G1ReservePercent=20 -XX:MaxGCPauseMillis=50 -XX:G1HeapRegionSize=32M"
+SYSTEM = platform.system()
+
+
+def log(tag: str, msg: str) -> None:
+    print(f"[{tag}] {msg}", flush=True)
+
+
+def run(cmd: list[str], **kw) -> subprocess.CompletedProcess:
+    return subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", **kw)
+
+
+# ---------- 路徑 ----------
+def default_mc_dir() -> Path:
+    if SYSTEM == "Windows":
+        return Path(os.environ["APPDATA"]) / ".minecraft"
+    if SYSTEM == "Darwin":
+        return Path.home() / "Library" / "Application Support" / "minecraft"
+    return Path.home() / ".minecraft"
+
+
+def default_game_dir() -> Path:
+    if SYSTEM == "Windows":
+        return Path(os.environ["APPDATA"]) / ".mc-dog"
+    if SYSTEM == "Darwin":
+        return Path.home() / "Library" / "Application Support" / "mc-dog"
+    return Path.home() / ".mc-dog"
+
+
+# ---------- Java ----------
+def java_major(java: str) -> int | None:
+    try:
+        r = run([java, "-version"], timeout=30)
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    import re
+    m = re.search(r'version "(\d+)(?:\.(\d+))?', r.stderr + r.stdout)
+    if not m:
+        return None
+    major = int(m.group(1))
+    return int(m.group(2) or 0) if major == 1 else major
+
+
+def find_java(mc_dir: Path) -> str:
+    exe = "java.exe" if SYSTEM == "Windows" else "java"
+    cands: list[Path | str] = []
+    if os.environ.get("MCDOG_JAVA"):
+        cands.append(os.environ["MCDOG_JAVA"])
+    roots = [mc_dir / "runtime", Path.home() / ".jdks"]
+    if SYSTEM == "Windows":
+        roots.append(Path(os.environ.get("LOCALAPPDATA", "")) / "Packages" / "Microsoft.4297127D64EC6_8wekyb3d8bbwe" / "LocalCache" / "Local" / "runtime")
+    if SYSTEM == "Darwin":
+        roots.append(Path("/Library/Java/JavaVirtualMachines"))
+    for root in roots:
+        if root.is_dir():
+            cands += sorted(root.glob(f"**/bin/{exe}"))
+    cands.append("java")
+    for c in cands:
+        v = java_major(str(c))
+        if v and v >= 17:
+            return str(c)
+    hint = ("winget install EclipseAdoptium.Temurin.17.JRE" if SYSTEM == "Windows"
+            else "brew install --cask temurin@17" if SYSTEM == "Darwin" else "用套件管理器安裝 OpenJDK 17")
+    raise SystemExit(f"[阻擋] 找不到 Java 17 以上。請先用官方啟動器玩過一次 1.20.1，或安裝 Java 17：{hint}")
+
+
+# ---------- 下載 ----------
+def fetch(url: str) -> bytes:
+    with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=120) as r:
+        return r.read()
+
+
+def file_hash(path: Path, algo: str) -> str:
+    h = hashlib.new(algo)
+    with path.open("rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def download_verified(url: str, dest: Path, algo: str, expected: str) -> None:
+    if dest.exists() and file_hash(dest, algo) == expected:
+        return
+    data = fetch(url)
+    if hashlib.new(algo, data).hexdigest() != expected:
+        raise SystemExit(f"[失敗] 雜湊不符：{url}")
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    dest.write_bytes(data)
+    log("下載", f"{dest.name}（{len(data) / 1e6:.1f} MB）")
+
+
+# ---------- 啟動器 ----------
+def launcher_running() -> bool:
+    if SYSTEM == "Windows":
+        out = run(["tasklist"]).stdout.lower()
+        return "minecraftlauncher.exe" in out or "\nminecraft.exe" in out
+    r = run(["pgrep", "-if", "minecraft.*launcher"])
+    return r.returncode == 0 and bool(r.stdout.strip())
+
+
+def profile_files(mc_dir: Path) -> list[Path]:
+    files = [p for p in (mc_dir / "launcher_profiles.json", mc_dir / "launcher_profiles_microsoft_store.json") if p.exists()]
+    if not files:
+        raise SystemExit("[阻擋] 找不到 launcher_profiles.json：請先開啟官方 Minecraft 啟動器並登入一次，再關掉它重跑本腳本。")
+    return files
+
+
+def read_json(p: Path) -> dict:
+    return json.loads(p.read_text(encoding="utf-8-sig"))
+
+
+def write_json(p: Path, d: dict) -> None:
+    p.write_text(json.dumps(d, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+
+# ---------- Forge ----------
+def install_forge(java: str, mc_dir: Path, mc: str, forge: str) -> str:
+    version_id = f"{mc}-forge-{forge}"
+    if (mc_dir / "versions" / version_id / f"{version_id}.json").exists():
+        log("OK", f"Forge {version_id} 已安裝")
+        return version_id
+    files = profile_files(mc_dir)
+    before = {p: read_json(p) for p in files}
+    full = f"{mc}-{forge}"
+    name = f"forge-{full}-installer.jar"
+    expected = fetch(f"{MAVEN}/{full}/{name}.sha256").decode().split()[0].strip().lower()
+    with tempfile.TemporaryDirectory() as td:
+        inst = Path(td) / name
+        download_verified(f"{MAVEN}/{full}/{name}", inst, "sha256", expected)
+        log("安裝", "執行 Forge 用戶端安裝（會下載原版 1.20.1 與函式庫，需數分鐘）")
+        r = run([java, "-jar", str(inst), "--installClient", str(mc_dir)], cwd=td)
+    if r.returncode != 0 or not (mc_dir / "versions" / version_id).exists():
+        print("\n".join((r.stdout + r.stderr).splitlines()[-30:]))
+        raise SystemExit(f"[失敗] Forge 用戶端安裝失敗（Exit Code {r.returncode}）")
+    # 還原 Forge 安裝檔改寫的「forge」啟動檔（避免動到使用者原本的模組包啟動檔）
+    for p, old in before.items():
+        cur = read_json(p)
+        profiles = cur.setdefault("profiles", {})
+        if "forge" in old.get("profiles", {}):
+            profiles["forge"] = old["profiles"]["forge"]
+        else:
+            profiles.pop("forge", None)
+        write_json(p, cur)
+    log("OK", f"Forge {version_id} 安裝完成（原本的 forge 啟動檔已還原）")
+    return version_id
+
+
+# ---------- 模組 ----------
+def sync_mods(game_dir: Path) -> int:
+    wanted: dict[str, tuple[str, str, str]] = {}
+    for t in sorted((PACK / "mods").glob("*.pw.toml")):
+        with t.open("rb") as f:
+            meta = tomllib.load(f)
+        if meta.get("side", "both") == "server":
+            continue
+        d = meta["download"]
+        wanted[meta["filename"]] = (d["url"], d["hash-format"], d["hash"].lower())
+    mods = game_dir / "mods"
+    mods.mkdir(parents=True, exist_ok=True)
+    for jar in mods.glob("*.jar"):
+        if jar.name not in wanted:
+            jar.unlink()
+            log("清除", f"舊模組 {jar.name}")
+    for fname, (url, algo, h) in wanted.items():
+        download_verified(url, mods / fname, algo, h)
+    log("OK", f"用戶端模組 {len(wanted)} 個已就位並通過雜湊核對")
+    return len(wanted)
+
+
+# ---------- 啟動檔 ----------
+def add_profile(mc_dir: Path, version_id: str, game_dir: Path, xmx: str) -> None:
+    now = time.strftime("%Y-%m-%dT%H:%M:%S.000Z", time.gmtime())
+    for p in profile_files(mc_dir):
+        shutil.copy2(p, p.with_name(p.name + ".mcdog.bak"))
+        d = read_json(p)
+        prof = d.setdefault("profiles", {}).get(PROFILE_ID, {"created": now})
+        prof.update({
+            "name": PROFILE_NAME,
+            "type": "custom",
+            "lastVersionId": version_id,
+            "gameDir": str(game_dir),
+            "javaArgs": f"-Xmx{xmx} {GC_ARGS}",
+            "icon": "Furnace",
+            "lastUsed": now,
+        })
+        d["profiles"][PROFILE_ID] = prof
+        write_json(p, d)
+    log("OK", f"啟動器已新增啟動檔「{PROFILE_NAME}」（遊戲資料夾 {game_dir}，記憶體 {xmx}）")
+
+
+# ---------- 伺服器清單（servers.dat，NBT） ----------
+def _nbt_str(s: str) -> bytes:
+    b = s.encode("utf-8")
+    return struct.pack(">H", len(b)) + b
+
+
+def write_servers_dat(game_dir: Path, ip: str) -> None:
+    entry = (b"\x08" + _nbt_str("name") + _nbt_str(SERVER_NAME)
+             + b"\x08" + _nbt_str("ip") + _nbt_str(ip) + b"\x00")
+    data = (b"\x0a" + _nbt_str("") + b"\x09" + _nbt_str("servers") + b"\x0a"
+            + struct.pack(">i", 1) + entry + b"\x00")
+    game_dir.mkdir(parents=True, exist_ok=True)
+    (game_dir / "servers.dat").write_bytes(data)
+    log("OK", f"多人遊戲清單已加入「{SERVER_NAME}」→ {ip}")
+
+
+# ---------- Tailscale ----------
+def tailscale_exe() -> str | None:
+    for c in ("tailscale", r"C:\Program Files\Tailscale\tailscale.exe",
+              "/Applications/Tailscale.app/Contents/MacOS/Tailscale", "/usr/local/bin/tailscale"):
+        if shutil.which(c) or Path(c).exists():
+            return c
+    return None
+
+
+def find_server_via_tailscale(host: str) -> str | None:
+    ts = tailscale_exe()
+    if not ts:
+        log("提醒", "沒有安裝 Tailscale：朋友請先安裝並登入，再接受主機分享給你的連結（見 README）。")
+        return None
+    r = run([ts, "status", "--json"], timeout=30)
+    if r.returncode != 0:
+        log("提醒", "Tailscale 尚未登入或未連線：請先登入並接受分享連結。")
+        return None
+    peers = (json.loads(r.stdout).get("Peer") or {}).values()
+    for p in peers:
+        names = {p.get("HostName", "").lower(), p.get("DNSName", "").split(".")[0].lower()}
+        if host.lower() in names and p.get("TailscaleIPs"):
+            ip = next((i for i in p["TailscaleIPs"] if "." in i), p["TailscaleIPs"][0])
+            log("OK", f"在 Tailscale 找到伺服器 {host} → {ip}（{'線上' if p.get('Online') else '目前離線'}）")
+            return ip
+    log("提醒", f"Tailscale 裡找不到名為「{host}」的機器：請確認已接受主機的分享連結，或改用 --server 指定位址。")
+    return None
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description="mc-dog 用戶端一鍵安裝（官方 Minecraft 啟動器）")
+    ap.add_argument("--server", help="伺服器位址（Tailscale 100.x.y.z）；省略時自動從 Tailscale 找")
+    ap.add_argument("--server-host", default="mc-dog", help="Tailscale 上伺服器的機器名稱（預設 mc-dog）")
+    ap.add_argument("--mc-dir", type=Path, default=default_mc_dir(), help="官方啟動器資料夾（.minecraft）")
+    ap.add_argument("--game-dir", type=Path, default=default_game_dir(), help="本模組包專用遊戲資料夾")
+    ap.add_argument("--xmx", default="6G", help="遊戲記憶體上限（預設 6G）")
+    a = ap.parse_args()
+
+    if launcher_running():
+        raise SystemExit("[阻擋] Minecraft 啟動器正在執行：請完全關閉後再重跑（它關閉時會覆寫啟動檔）。")
+    if not a.mc_dir.is_dir():
+        raise SystemExit(f"[阻擋] 找不到 {a.mc_dir}：請先安裝官方 Minecraft 啟動器並登入一次。")
+    with (PACK / "pack.toml").open("rb") as f:
+        v = tomllib.load(f)["versions"]
+    java = find_java(a.mc_dir)
+    log("OK", f"Java：{java}")
+    version_id = install_forge(java, a.mc_dir, v["minecraft"], v["forge"])
+    sync_mods(a.game_dir)
+    add_profile(a.mc_dir, version_id, a.game_dir, a.xmx)
+    ip = a.server or find_server_via_tailscale(a.server_host)
+    if ip:
+        write_servers_dat(a.game_dir, ip)
+    print()
+    log("完成", f"打開 Minecraft 啟動器 → 選「{PROFILE_NAME}」→ 開始遊戲 → 多人遊戲"
+        + (f" → 點「{SERVER_NAME}」" if ip else " → 新增伺服器，輸入主機給你的位址"))
+    return 0
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main())
+    except SystemExit as e:
+        if isinstance(e.code, str):
+            print(e.code)
+            sys.exit(2 if e.code.startswith("[阻擋]") else 1)
+        raise

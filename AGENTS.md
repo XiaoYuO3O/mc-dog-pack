@@ -1,0 +1,15 @@
+# AGENTS.md — mc-dog-pack
+
+本倉庫是 mc-dog 硬核 Minecraft 伺服器的**公開模組包**（packwiz 格式）與**用戶端一鍵安裝腳本**。
+使用者請你「幫我裝好 mc-dog」時，完整照 `README.md` 的「給 AI Agent」章節執行。
+
+## 重點
+1. 安裝 Tailscale（Windows `winget install --id Tailscale.Tailscale -e`；macOS `brew install --cask tailscale`）。
+2. **請玩家本人**登入 Tailscale，並接受主機給的節點分享連結。你不要代為輸入帳密或按授權。
+3. 確認 Minecraft 啟動器已完全關閉，然後執行 `python client/install_client.py`；找不到伺服器時改用 `--server 100.x.y.z`（位址向主機要）。
+4. 提醒玩家把 Minecraft 玩家名稱給主機加白名單。
+
+## 禁止事項
+- 不開 Tailscale Exit Node／Subnet routes／Funnel，不改 DNS，不做路由器通訊埠轉發。
+- 不修改 `pack/` 內容；模組包由主機維護（本倉庫是從主機的私有倉庫同步來的）。
+- `install_client.py` 回傳 `[阻擋]`（Exit Code 2）時，照訊息請玩家處理，不要繞過。
