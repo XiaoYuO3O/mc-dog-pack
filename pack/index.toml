@@ -31,6 +31,11 @@ hash = "1e9ee7fda06b20e7c7fdbc676b8877696d2f830b187b92beacfd61b0c0231a6e"
 metafile = true
 
 [[files]]
+file = "mods/curios.pw.toml"
+hash = "9eefd607e0d54ec444e798ccdeede1a09a3939440bd1e11c11b84c07a5134be2"
+metafile = true
+
+[[files]]
 file = "mods/epic-fight.pw.toml"
 hash = "fe036b31af9d3bd37f8e022b9f73f925080051717da8fd495749cd467603d7cd"
 metafile = true
