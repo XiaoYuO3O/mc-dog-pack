@@ -1,0 +1,5 @@
+{
+ "commands.curios.drop.success": "已丟出 %2$s 在欄位 %1$s 的物品",
+ "commands.curios.dropAll.success": "已丟出 %s 所有欄位的物品",
+ "commands.curios.replace.success": "已將 %2$s 的欄位 %1$s 替換為 %3$s"
+}

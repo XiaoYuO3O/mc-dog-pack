@@ -1,0 +1,8 @@
+{
+ "attribute.cold_sweat.modifier.add": "%d %d",
+ "attribute.cold_sweat.modifier.multiply": "%d %d",
+ "cold_sweat.units.minecraft.value": "MC",
+ "entity.chameleon.shed.ready": "變色龍準備蛻皮",
+ "entity.chameleon.tongue": "變色龍吐舌",
+ "jei.cold_sweat.fuel_duration_depends": "燃料持續時間取決於物品資料"
+}

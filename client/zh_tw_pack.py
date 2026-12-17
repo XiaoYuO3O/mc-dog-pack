@@ -57,19 +57,58 @@ def hand_translations(ns: str) -> dict[str, str]:
     return _read_lang(p.read_bytes()) if p.is_file() else {}
 
 
+CJK_RE = re.compile(r"[㐀-鿿]")
+
+
+def is_chinese(text: str) -> bool:
+    return bool(CJK_RE.search(text))
+
+
 def merge_namespace(ns: str, langs: dict[str, dict[str, str]], s2tw=None) -> dict[str, str]:
-    """回傳資源包要補上的 zh_tw 鍵（jar 已有 zh_tw 的鍵不放，避免蓋掉官方翻譯）。"""
+    """回傳資源包要補上的 zh_tw 鍵。
+
+    jar 內建 zh_tw 只有「含中文」才算官方翻譯、不覆蓋；有些模組的 zh_tw.json 直接放英文原文
+    （例如 Epic Fight、First Aid），這種當成沒翻，改用手寫翻譯或簡中轉繁。
+    """
     en, tw, cn = langs.get("en_us", {}), langs.get("zh_tw", {}), langs.get("zh_cn", {})
     hand = hand_translations(ns)
     extra: dict[str, str] = {}
     for key in en:
-        if key in tw:
+        if key in tw and is_chinese(tw[key]):
             continue
         if key in hand:
             extra[key] = hand[key]
-        elif key in cn and s2tw is not None:
+        elif key in cn and s2tw is not None and is_chinese(cn[key]):
             extra[key] = s2tw(cn[key])
     return extra
+
+
+BOOK_RE = re.compile(r"^assets/([^/]+)/(books?)/zh_cn/(.+)$")
+
+
+def convert_books(jar: Path, dest: Path, s2tw) -> int:
+    """模組用資料夾分語言的書（例如 Alex's Caves 圖鑑書 books/<語言>/*.txt）：沒有 zh_tw 時把 zh_cn 簡轉繁。"""
+    if s2tw is None:
+        return 0
+    n = 0
+    with zipfile.ZipFile(jar) as zf:
+        names = set(zf.namelist())
+        for name in names:
+            m = BOOK_RE.match(name)
+            if not m or name.endswith("/"):
+                continue
+            ns, folder, rest = m.groups()
+            if f"assets/{ns}/{folder}/zh_tw/{rest}" in names:
+                continue
+            try:
+                text = zf.read(name).decode("utf-8-sig")
+            except UnicodeDecodeError:
+                continue
+            out = dest / "assets" / ns / folder / "zh_tw" / rest
+            out.parent.mkdir(parents=True, exist_ok=True)
+            out.write_text(s2tw(text), encoding="utf-8")
+            n += 1
+    return n
 
 
 def load_converter():
@@ -97,6 +136,7 @@ def build(mods_dir: Path, game_dir: Path) -> tuple[Path, int, int]:
             f.write_text(json.dumps(extra, ensure_ascii=False, indent=1, sort_keys=True) + "\n", encoding="utf-8")
             n_ns += 1
             n_keys += len(extra)
+        convert_books(jar, dest, s2tw)
     meta = {"pack": {"pack_format": PACK_FORMAT, "description": "mc-dog 繁體中文（本機產生）"}}
     dest.mkdir(parents=True, exist_ok=True)
     (dest / "pack.mcmeta").write_text(json.dumps(meta, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

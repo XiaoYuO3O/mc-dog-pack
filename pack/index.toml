@@ -139,3 +139,8 @@ metafile = true
 file = "mods/yungs-better-dungeons.pw.toml"
 hash = "3b896ddf7389ad7d403b354cd94966c65f4989c9675ec245681b5c78d5208317"
 metafile = true
+
+[[files]]
+file = "resourcepacks/ashen.pw.toml"
+hash = "db65cf57c1f3f96c6b3c05bfe6b9ba0aecaa2210e0003bcf0972f5c866a6134d"
+metafile = true

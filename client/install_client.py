@@ -7,6 +7,7 @@
 3. 建立獨立遊戲資料夾（不碰你其他模組包），依 pack/mods/*.pw.toml 從 Modrinth 下載模組並核對 sha512。
 4. 產生繁體中文資源包（本機用 OpenCC 把模組的簡中轉繁中，加上 mc-dog 手寫翻譯），
    並把遊戲語言設成繁體中文（options.txt 的 lang:zh_tw）。缺 OpenCC 時會自動 pip 安裝 opencc==1.4.2。
+4b. 依 pack/resourcepacks/*.pw.toml 從 Modrinth 下載材質包（核對 sha512）並啟用，排在繁中資源包下面。
 5. 在官方啟動器新增啟動檔「mc-dog 硬核伺服器」。
 6. 有伺服器位址時，把它寫進「多人遊戲」清單（servers.dat）。位址來源：
    --server 參數；或自動從 Tailscale 找名為 xiaoyu 的分享節點。
@@ -209,6 +210,65 @@ def sync_mods(game_dir: Path) -> int:
     return len(wanted)
 
 
+# ---------- 材質包 ----------
+MANAGED_RP = ".mcdog-managed.json"  # 記錄本腳本裝過哪些材質包，只清自己裝的，不動玩家自己放的
+
+
+def sync_resourcepacks(game_dir: Path) -> list[str]:
+    """依 pack/resourcepacks/*.pw.toml 下載材質包（核對 sha512），清掉本腳本以前裝、現在不要的。"""
+    wanted: dict[str, tuple[str, str, str]] = {}
+    for t in sorted((PACK / "resourcepacks").glob("*.pw.toml")):
+        with t.open("rb") as f:
+            meta = tomllib.load(f)
+        if meta.get("side", "both") == "server":
+            continue
+        d = meta["download"]
+        wanted[meta["filename"]] = (d["url"], d["hash-format"], d["hash"].lower())
+    rp = game_dir / "resourcepacks"
+    rp.mkdir(parents=True, exist_ok=True)
+    record = rp / MANAGED_RP
+    old = json.loads(record.read_text(encoding="utf-8")) if record.is_file() else []
+    for name in old:
+        if name not in wanted and (rp / name).is_file():
+            (rp / name).unlink()
+            log("清除", f"舊材質包 {name}")
+    for fname, (url, algo, h) in wanted.items():
+        download_verified(url, rp / fname, algo, h)
+    record.write_text(json.dumps(sorted(wanted), ensure_ascii=False) + "\n", encoding="utf-8")
+    enable_resourcepacks(game_dir, list(wanted), old)
+    if wanted:
+        log("OK", f"材質包已啟用：{'、'.join(wanted)}（繁中資源包維持在最上層）")
+    return list(wanted)
+
+
+def enable_resourcepacks(game_dir: Path, names: list[str], old: list[str]) -> None:
+    """options.txt 的 resourcePacks：把材質包排在繁中資源包下面（清單越後面優先權越高）。"""
+    import zh_tw_pack as zp
+    p = game_dir / "options.txt"
+    lines = p.read_text(encoding="utf-8").splitlines() if p.is_file() else []
+    ours = {f"file/{n}" for n in [*names, *old]}
+    new_entries = [f"file/{n}" for n in names]
+    zh = f"file/{zp.PACK_NAME}"
+    out, seen = [], False
+    for ln in lines:
+        if ln.startswith("resourcePacks:") or ln.startswith("incompatibleResourcePacks:"):
+            key, raw = ln.split(":", 1)
+            try:
+                packs = json.loads(raw)
+            except json.JSONDecodeError:
+                packs = ["vanilla"]
+            packs = [x for x in packs if x not in ours]
+            if key == "resourcePacks":
+                seen = True
+                i = packs.index(zh) if zh in packs else len(packs)
+                packs[i:i] = new_entries
+            ln = f"{key}:" + json.dumps(packs)
+        out.append(ln)
+    if not seen:
+        out.append("resourcePacks:" + json.dumps(["vanilla", *new_entries, zh]))
+    p.write_text("\n".join(out) + "\n", encoding="utf-8")
+
+
 # ---------- 繁體中文 ----------
 OPENCC_SPEC = "opencc==1.4.2"  # 官方 BYVoid/OpenCC（Apache-2.0）
 
@@ -329,6 +389,7 @@ def main() -> int:
     version_id = install_forge(java, a.mc_dir, v["minecraft"], v["forge"])
     sync_mods(a.game_dir)
     setup_zh_tw(a.game_dir)
+    sync_resourcepacks(a.game_dir)
     add_profile(a.mc_dir, version_id, a.game_dir, a.xmx)
     ip = a.server or find_server_via_tailscale(a.server_host)
     if ip:

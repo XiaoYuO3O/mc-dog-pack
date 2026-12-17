@@ -1,0 +1,10 @@
+{
+ "config.cumulus_menus.client.menu.active_menu": "設定目前使用的主選單畫面",
+ "config.cumulus_menus.client.menu.enable_menu_api": "決定是否啟用選單 API",
+ "config.cumulus_menus.client.menu.enable_menu_list_button": "在主選單右上角加一個按鈕，用來開啟選單切換畫面",
+ "cumulus_menus.menu_title.minecraft": "Minecraft",
+ "gui.cumulus_menus.button.menu_launch": "套用選單",
+ "gui.cumulus_menus.button.menu_list": "選單清單",
+ "gui.cumulus_menus.title.menu_selection": "選擇主選單",
+ "pack.cumulus_menus.mod.description": "Cumulus 資源"
+}
