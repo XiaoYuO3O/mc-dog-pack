@@ -23,7 +23,7 @@
 
 安裝後請**玩家本人**：
 1. 開啟 Tailscale，用自己的帳號登入（Google / Microsoft / GitHub 皆可）。
-2. 點開主機傳給你的**節點分享連結**並接受，你的 Tailscale 裡就會出現名為 `mc-dog` 的機器。
+2. 點開主機傳給你的**節點分享連結**並接受，你的 Tailscale 裡就會出現名為 `xiaoyu` 的機器。
 
 ### 2. 下載本倉庫並安裝用戶端
 先**完全關閉 Minecraft 啟動器**，再執行：
@@ -32,7 +32,7 @@ git clone https://github.com/XiaoYuO3O/mc-dog-pack.git
 cd mc-dog-pack
 python client/install_client.py
 ```
-腳本會：找 Java 17（優先用啟動器內建的）→ 從 Forge 官方網站安裝 Forge 47.4.29 → 從 Modrinth 下載 19 個模組並核對雜湊 → 在啟動器新增啟動檔「**mc-dog 硬核伺服器**」（使用獨立遊戲資料夾，不會動到其他模組包）→ 自動從 Tailscale 找到 `mc-dog` 並加進多人遊戲清單。
+腳本會：找 Java 17（優先用啟動器內建的）→ 從 Forge 官方網站安裝 Forge 47.4.29 → 從 Modrinth 下載 19 個模組並核對雜湊 → 在啟動器新增啟動檔「**mc-dog 硬核伺服器**」（使用獨立遊戲資料夾，不會動到其他模組包）→ 自動從 Tailscale 找到 `xiaoyu` 並加進多人遊戲清單。
 
 找不到伺服器時，向主機要位址（`100.x.y.z`）後改用：
 ```bash

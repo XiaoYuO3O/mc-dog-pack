@@ -7,7 +7,7 @@
 3. 建立獨立遊戲資料夾（不碰你其他模組包），依 pack/mods/*.pw.toml 從 Modrinth 下載模組並核對 sha512。
 4. 在官方啟動器新增啟動檔「mc-dog 硬核伺服器」。
 5. 有伺服器位址時，把它寫進「多人遊戲」清單（servers.dat）。位址來源：
-   --server 參數；或自動從 Tailscale 找名為 mc-dog 的分享節點。
+   --server 參數；或自動從 Tailscale 找名為 xiaoyu 的分享節點。
 
 用法（在本倉庫根目錄執行）：
     python client/install_client.py                 # 自動從 Tailscale 找伺服器
@@ -276,7 +276,7 @@ def find_server_via_tailscale(host: str) -> str | None:
 def main() -> int:
     ap = argparse.ArgumentParser(description="mc-dog 用戶端一鍵安裝（官方 Minecraft 啟動器）")
     ap.add_argument("--server", help="伺服器位址（Tailscale 100.x.y.z）；省略時自動從 Tailscale 找")
-    ap.add_argument("--server-host", default="mc-dog", help="Tailscale 上伺服器的機器名稱（預設 mc-dog）")
+    ap.add_argument("--server-host", default="xiaoyu", help="Tailscale 上伺服器的機器名稱（預設 xiaoyu）")
     ap.add_argument("--mc-dir", type=Path, default=default_mc_dir(), help="官方啟動器資料夾（.minecraft）")
     ap.add_argument("--game-dir", type=Path, default=default_game_dir(), help="本模組包專用遊戲資料夾")
     ap.add_argument("--xmx", default="6G", help="遊戲記憶體上限（預設 6G）")
