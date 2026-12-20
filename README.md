@@ -2,7 +2,7 @@
 
 給 2–5 位朋友一起玩的硬核生存模組包。伺服器由主機架設，朋友透過 **Tailscale** 私人網路連線（不對外開放通訊埠）。
 
-- **版本**：模組包 **0.2.5**，Minecraft **1.20.1**＋Forge **47.4.29**，共 34 個模組（玩家端裝 33 個，連鎖挖礦只裝在伺服器；全部來自 Modrinth，本倉庫不含任何 jar）
+- **版本**：模組包 **0.2.6**，Minecraft **1.20.1**＋Forge **47.4.29**，共 35 個模組（玩家端裝 34 個，連鎖挖礦只裝在伺服器；全部來自 Modrinth，本倉庫不含任何 jar）
 - **語言**：遊戲預設**繁體中文**（安裝時在你的電腦產生繁中資源包）
 - **材質包**：[Ashen 16x](https://modrinth.com/resourcepack/ashen)（16x 中世紀奇幻風，安裝時自動下載並啟用；不喜歡可在「選項 → 資源包」把它移到左邊停用，不影響連線）
 - **光影與動態光源**：[Complementary Shaders - Reimagined](https://modrinth.com/shader/complementary-reimagined)（搭配 Embeddium＋Oculus，安裝時自動下載並預設開啟；進遊戲按 **`K`** 可隨時一鍵開關光影，不影響連線），另內建 **RyoamicLights** 支援手持火把／發光物品動態照明（關光影時也有效）
@@ -10,7 +10,7 @@
 - **部位血量**（First Aid）：頭、身體、手、腳分開扣血；**不會自然回血**，只能靠**繃帶／藥品**、**睡覺**（回 25%）或**待在床或點燃的營火 3 格內休息**（脫離戰鬥 10 秒後，每 5 秒回半顆心）；藥水與金蘋果不回血
 - **死亡懲罰**：倒地 120 秒內隊友靠近按住即可救起（Hardcore Revival）；死亡重生後虛弱 3 分鐘（Reliable Requiem）
 - **戰鬥與冒險**：Epic Fight 動作戰鬥、YUNG's Better Dungeons、When Dungeons Arise、The Aether、The Undergarden、Biomes O' Plenty、Alex's Caves、Improved Mobs
-- **輔助**：JEI（合成表）、Jade（準心指向方塊／容器／生物顯示詳細資訊）、Xaero 小地圖＋世界地圖（伺服器關閉怪物雷達與洞穴透視）、Nemo's Inventory Sorting（背包整理）、連鎖挖礦（**蹲下**才觸發、一次最多 32 格、只限礦石與原木，且要用對的工具）
+- **輔助**：JEI（合成表）、Jade（準心指向方塊／容器／生物顯示詳細資訊）、AppleSkin（滑鼠移到食物／水瓶顯示飽食度與口渴回復量）、Xaero 小地圖＋世界地圖（伺服器關閉怪物雷達與洞穴透視）、Nemo's Inventory Sorting（背包整理）、連鎖挖礦（**蹲下**才觸發、一次最多 32 格、只限礦石與原木，且要用對的工具）
 
 ## 🤖 給 AI Agent：幫朋友裝好就能玩
 
@@ -38,7 +38,7 @@ git clone https://github.com/XiaoYuO3O/mc-dog-pack.git
 cd mc-dog-pack
 python client/install_client.py
 ```
-腳本會：找 Java 17（優先用啟動器內建的）→ 從 Forge 官方網站安裝 Forge 47.4.29 → 從 Modrinth 下載 33 個模組並核對雜湊 → 產生繁中資源包 `mc-dog-zh_tw` 並把遊戲語言設成繁體中文 → 下載並啟用 Ashen 16x 材質包（排在繁中下面）→ 下載並預設啟用 Complementary Reimagined 光影包（遊戲內按 `K` 可開關）→ 在啟動器新增啟動檔「**mc-dog 硬核伺服器**」（使用獨立遊戲資料夾，不會動到其他模組包）→ 自動從 Tailscale 找到 `xiaoyu` 並加進多人遊戲清單。
+腳本會：找 Java 17（優先用啟動器內建的）→ 從 Forge 官方網站安裝 Forge 47.4.29 → 從 Modrinth 下載 34 個模組並核對雜湊 → 產生繁中資源包 `mc-dog-zh_tw` 並把遊戲語言設成繁體中文 → 下載並啟用 Ashen 16x 材質包（排在繁中下面）→ 下載並預設啟用 Complementary Reimagined 光影包（遊戲內按 `K` 可開關）→ 在啟動器新增啟動檔「**mc-dog 硬核伺服器**」（使用獨立遊戲資料夾，不會動到其他模組包）→ 自動從 Tailscale 找到 `xiaoyu` 並加進多人遊戲清單。
 
 找不到伺服器時，向主機要位址（`100.x.y.z`）後改用：
 ```bash
@@ -51,7 +51,7 @@ python client/install_client.py --server 100.x.y.z
 > 伺服器有白名單：第一次連線前，請把你的 **Minecraft 玩家名稱**告訴主機。
 
 ### 更新模組包
-主機更新後，在本倉庫資料夾執行 `git pull`，再跑一次 `python client/install_client.py` 即可（會自動清掉舊模組）。**模組包版本和伺服器不一致就進不去**，例如升到 0.2.5（開啟單手空手蹲下喝水，副手可持盾牌）一定要重跑。
+主機更新後，在本倉庫資料夾執行 `git pull`，再跑一次 `python client/install_client.py` 即可（會自動清掉舊模組）。**模組包版本和伺服器不一致就進不去**，例如升到 0.2.6（新增 AppleSkin 顯示食物飽食度與水瓶口渴回復量，並開啟單手空手蹲下喝水）一定要重跑。
 
 > OpenCC 裝不起來（例如 macOS 的 Homebrew Python 不允許 `pip --user`）時，腳本只會提醒、照樣完成安裝，只是部分模組會顯示英文；不影響連線。
 
