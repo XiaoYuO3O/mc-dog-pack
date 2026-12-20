@@ -25,6 +25,7 @@ import hashlib
 import json
 import os
 import platform
+import re
 import shutil
 import struct
 import subprocess
@@ -338,6 +339,33 @@ def enable_shaderpack(game_dir: Path, shader_name: str, old: list[str]) -> None:
         fh.write("\n".join(out) + "\n")
 
 
+def enable_thirst_hand_drinking(game_dir: Path) -> None:
+    """啟用空手蹲下右鍵水源喝水（需伺服器與玩家端 config/thirst/common.toml 同步設為 true）。"""
+    cfg = game_dir / "config" / "thirst" / "common.toml"
+    cfg.parent.mkdir(parents=True, exist_ok=True)
+    if not cfg.is_file():
+        with cfg.open("w", encoding="utf-8", newline="\n") as fh:
+            fh.write('["Drinking Mechanics"]\n\tcanDrinkByHand = true\n')
+    else:
+        text = cfg.read_text(encoding="utf-8")
+        if re.search(r"(?m)^\s*canDrinkByHand\s*=", text):
+            new_text = re.sub(r"(?m)^(\s*canDrinkByHand\s*=\s*)false\b", r"\1true", text)
+        elif re.search(r'(?m)^\s*\["Drinking Mechanics"\]\s*$', text):
+            new_text = re.sub(
+                r'(?m)^(\s*\["Drinking Mechanics"\]\s*)$',
+                r"\1\n\tcanDrinkByHand = true",
+                text,
+                count=1,
+            )
+        else:
+            sep = "" if text.endswith("\n") or not text else "\n"
+            new_text = f'{text}{sep}\n["Drinking Mechanics"]\n\tcanDrinkByHand = true\n'
+        if new_text != text:
+            with cfg.open("w", encoding="utf-8", newline="\n") as fh:
+                fh.write(new_text)
+    log("設定", "已啟用空手蹲下喝水（config/thirst/common.toml: canDrinkByHand = true）")
+
+
 # ---------- 繁體中文 ----------
 OPENCC_SPEC = "opencc==1.4.2"  # 官方 BYVoid/OpenCC（Apache-2.0）
 
@@ -460,6 +488,7 @@ def main() -> int:
     setup_zh_tw(a.game_dir)
     sync_resourcepacks(a.game_dir)
     sync_shaderpacks(a.game_dir)
+    enable_thirst_hand_drinking(a.game_dir)
     add_profile(a.mc_dir, version_id, a.game_dir, a.xmx)
     ip = a.server or find_server_via_tailscale(a.server_host)
     if ip:

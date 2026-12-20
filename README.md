@@ -2,11 +2,11 @@
 
 給 2–5 位朋友一起玩的硬核生存模組包。伺服器由主機架設，朋友透過 **Tailscale** 私人網路連線（不對外開放通訊埠）。
 
-- **版本**：模組包 **0.2.3**，Minecraft **1.20.1**＋Forge **47.4.29**，共 34 個模組（玩家端裝 33 個，連鎖挖礦只裝在伺服器；全部來自 Modrinth，本倉庫不含任何 jar）
+- **版本**：模組包 **0.2.4**，Minecraft **1.20.1**＋Forge **47.4.29**，共 34 個模組（玩家端裝 33 個，連鎖挖礦只裝在伺服器；全部來自 Modrinth，本倉庫不含任何 jar）
 - **語言**：遊戲預設**繁體中文**（安裝時在你的電腦產生繁中資源包）
 - **材質包**：[Ashen 16x](https://modrinth.com/resourcepack/ashen)（16x 中世紀奇幻風，安裝時自動下載並啟用；不喜歡可在「選項 → 資源包」把它移到左邊停用，不影響連線）
 - **光影與動態光源**：[Complementary Shaders - Reimagined](https://modrinth.com/shader/complementary-reimagined)（搭配 Embeddium＋Oculus，安裝時自動下載並預設開啟；進遊戲按 **`K`** 可隨時一鍵開關光影，不影響連線），另內建 **RyoamicLights** 支援手持火把／發光物品動態照明（關光影時也有效）
-- **生存守則**：溫度（Cold Sweat）＋**四季**（Serene Seasons，夏熱冬冷）＋口渴（Thirst Was Reclaimed）；**不能徒手擼樹**（No Tree Punching，要先做燧石工具）；死亡會掉物品
+- **生存守則**：溫度（Cold Sweat）＋**四季**（Serene Seasons，夏熱冬冷）＋口渴（Thirst Was Reclaimed，支援空手蹲下右鍵水源喝水，也可用陶碗／玻璃瓶煮沸淨化）；**不能徒手擼樹**（No Tree Punching，要先做燧石工具）；死亡會掉物品
 - **部位血量**（First Aid）：頭、身體、手、腳分開扣血；**不會自然回血**，只能靠**繃帶／藥品**、**睡覺**（回 25%）或**待在床或點燃的營火 3 格內休息**（脫離戰鬥 10 秒後，每 5 秒回半顆心）；藥水與金蘋果不回血
 - **死亡懲罰**：倒地 120 秒內隊友靠近按住即可救起（Hardcore Revival）；死亡重生後虛弱 3 分鐘（Reliable Requiem）
 - **戰鬥與冒險**：Epic Fight 動作戰鬥、YUNG's Better Dungeons、When Dungeons Arise、The Aether、The Undergarden、Biomes O' Plenty、Alex's Caves、Improved Mobs
@@ -51,7 +51,7 @@ python client/install_client.py --server 100.x.y.z
 > 伺服器有白名單：第一次連線前，請把你的 **Minecraft 玩家名稱**告訴主機。
 
 ### 更新模組包
-主機更新後，在本倉庫資料夾執行 `git pull`，再跑一次 `python client/install_client.py` 即可（會自動清掉舊模組）。**模組包版本和伺服器不一致就進不去**，例如升到 0.2.3（新增 Complementary Reimagined 光影、RyoamicLights 手持火把動態光源、Jade 方塊資訊面板）一定要重跑。
+主機更新後，在本倉庫資料夾執行 `git pull`，再跑一次 `python client/install_client.py` 即可（會自動清掉舊模組）。**模組包版本和伺服器不一致就進不去**，例如升到 0.2.4（開啟空手蹲下右鍵水源喝水，需伺服器與玩家端同步設定）一定要重跑。
 
 > OpenCC 裝不起來（例如 macOS 的 Homebrew Python 不允許 `pip --user`）時，腳本只會提醒、照樣完成安裝，只是部分模組會顯示英文；不影響連線。
 
