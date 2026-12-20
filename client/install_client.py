@@ -363,7 +363,30 @@ def enable_thirst_hand_drinking(game_dir: Path) -> None:
         if new_text != text:
             with cfg.open("w", encoding="utf-8", newline="\n") as fh:
                 fh.write(new_text)
-    log("設定", "已啟用空手蹲下喝水（config/thirst/common.toml: canDrinkByHand = true）")
+
+    client_cfg = game_dir / "config" / "thirst" / "client.toml"
+    if not client_cfg.is_file():
+        with client_cfg.open("w", encoding="utf-8", newline="\n") as fh:
+            fh.write('["Client Drink Mechanics"]\n\tDrinkBothHandNeeded = false\n')
+    else:
+        ctext = client_cfg.read_text(encoding="utf-8")
+        if re.search(r"(?m)^\s*DrinkBothHandNeeded\s*=", ctext):
+            new_ctext = re.sub(r"(?m)^(\s*DrinkBothHandNeeded\s*=\s*)true\b", r"\1false", ctext)
+        elif re.search(r'(?m)^\s*\["Client Drink Mechanics"\]\s*$', ctext):
+            new_ctext = re.sub(
+                r'(?m)^(\s*\["Client Drink Mechanics"\]\s*)$',
+                r"\1\n\tDrinkBothHandNeeded = false",
+                ctext,
+                count=1,
+            )
+        else:
+            sep = "" if ctext.endswith("\n") or not ctext else "\n"
+            new_ctext = f'{ctext}{sep}\n["Client Drink Mechanics"]\n\tDrinkBothHandNeeded = false\n'
+        if new_ctext != ctext:
+            with client_cfg.open("w", encoding="utf-8", newline="\n") as fh:
+                fh.write(new_ctext)
+
+    log("設定", "已啟用空手蹲下喝水（canDrinkByHand = true，副手可持盾牌：DrinkBothHandNeeded = false）")
 
 
 # ---------- 繁體中文 ----------
