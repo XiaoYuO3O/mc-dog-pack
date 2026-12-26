@@ -244,7 +244,7 @@ def sync_resourcepacks(game_dir: Path) -> list[str]:
 
 
 def enable_resourcepacks(game_dir: Path, names: list[str], old: list[str]) -> None:
-    """options.txt 的 resourcePacks：把材質包排在繁中資源包下面（清單越後面優先權越高）。"""
+    """options.txt 的 resourcePacks：確保 vanilla/mod_resources 在前，材質包居中，繁中資源包永遠在最上層（最尾端）。"""
     import zh_tw_pack as zp
     p = game_dir / "options.txt"
     lines = p.read_text(encoding="utf-8").splitlines() if p.is_file() else []
@@ -258,16 +258,18 @@ def enable_resourcepacks(game_dir: Path, names: list[str], old: list[str]) -> No
             try:
                 packs = json.loads(raw)
             except json.JSONDecodeError:
-                packs = ["vanilla"]
+                packs = []
             packs = [x for x in packs if x not in ours]
             if key == "resourcePacks":
                 seen = True
-                i = packs.index(zh) if zh in packs else len(packs)
-                packs[i:i] = new_entries
+                rest = [x for x in packs if x not in ("vanilla", "mod_resources", zh)]
+                packs = ["vanilla", "mod_resources", *rest, *new_entries, zh]
+            else:
+                packs = [x for x in packs if x != zh]
             ln = f"{key}:" + json.dumps(packs)
         out.append(ln)
     if not seen:
-        out.append("resourcePacks:" + json.dumps(["vanilla", *new_entries, zh]))
+        out.append("resourcePacks:" + json.dumps(["vanilla", "mod_resources", *new_entries, zh]))
     p.write_text("\n".join(out) + "\n", encoding="utf-8")
 
 
@@ -400,27 +402,50 @@ def ensure_opencc() -> bool:
     except ImportError:
         pass
     log("安裝", f"{OPENCC_SPEC}（官方 BYVoid/OpenCC，用來把簡體中文轉成台灣繁體）")
-    r = subprocess.run([sys.executable, "-m", "pip", "install", "--user", OPENCC_SPEC],
-                       capture_output=True, text=True, encoding="utf-8", errors="replace")
-    if r.returncode != 0:
-        log("警告", "OpenCC 安裝失敗，這次只套用手寫翻譯。可手動執行：\n"
-            f"    {sys.executable} -m pip install --user {OPENCC_SPEC}\n  再重跑本腳本。")
-        return False
-    import importlib
-    import site
-    importlib.invalidate_caches()
-    if site.getusersitepackages() not in sys.path:
-        sys.path.append(site.getusersitepackages())
-    return True
+    in_venv = sys.prefix != sys.base_prefix
+    if in_venv:
+        attempts = [[sys.executable, "-m", "pip", "install", OPENCC_SPEC]]
+    else:
+        attempts = [
+            [sys.executable, "-m", "pip", "install", "--user", OPENCC_SPEC],
+            [sys.executable, "-m", "pip", "install", "--user", "--break-system-packages", OPENCC_SPEC],
+        ]
+    last_cmd = attempts[-1]
+    last_err = ""
+    ok = False
+    for cmd in attempts:
+        r = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace")
+        if r.returncode == 0:
+            ok = True
+            break
+        last_cmd = cmd
+        last_err = (r.stderr or r.stdout).strip().splitlines()[-1] if (r.stderr or r.stdout).strip() else f"exit {r.returncode}"
+    if ok:
+        import importlib
+        import site
+        importlib.invalidate_caches()
+        if not in_venv:
+            user_site = site.getusersitepackages()
+            if user_site and user_site not in sys.path:
+                sys.path.append(user_site)
+        try:
+            import opencc  # noqa: F401
+            return True
+        except ImportError:
+            last_err = "安裝完成但仍無法 import opencc"
+    log("警告", f"OpenCC 安裝失敗（{last_err}），這次只套用手寫翻譯。可手動執行：\n"
+        f"    {' '.join(last_cmd)}\n  再重跑本腳本。")
+    return False
 
 
-def setup_zh_tw(game_dir: Path) -> None:
+def setup_zh_tw(game_dir: Path) -> bool:
     has_opencc = ensure_opencc()
     import zh_tw_pack as zp
     dest, n_ns, n_keys = zp.build(game_dir / "mods", game_dir)
     zp.set_options(game_dir)
     log("OK", f"繁中資源包 {dest.name}：{n_ns} 個命名空間、補上 {n_keys} 條翻譯"
         + ("" if has_opencc else "（未含簡轉繁）") + "；遊戲語言已設為繁體中文")
+    return has_opencc
 
 
 # ---------- 啟動檔 ----------
@@ -508,7 +533,7 @@ def main() -> int:
     log("OK", f"Java：{java}")
     version_id = install_forge(java, a.mc_dir, v["minecraft"], v["forge"])
     sync_mods(a.game_dir)
-    setup_zh_tw(a.game_dir)
+    has_opencc = setup_zh_tw(a.game_dir)
     sync_resourcepacks(a.game_dir)
     sync_shaderpacks(a.game_dir)
     enable_thirst_hand_drinking(a.game_dir)
@@ -517,6 +542,8 @@ def main() -> int:
     if ip:
         write_servers_dat(a.game_dir, ip)
     print()
+    if not has_opencc:
+        log("提醒", "這次未成功安裝 OpenCC，部分模組仍會顯示英文。請依上方警告手動安裝 opencc==1.4.2 後重跑本腳本。")
     log("完成", f"打開 Minecraft 啟動器 → 選「{PROFILE_NAME}」→ 開始遊戲 → 多人遊戲"
         + (f" → 點「{SERVER_NAME}」" if ip else " → 新增伺服器，輸入主機給你的位址")
         + "（遊戲內按 K 可開關光影）")

@@ -53,7 +53,9 @@ python client/install_client.py --server 100.x.y.z
 ### 更新模組包
 主機更新後，在本倉庫資料夾執行 `git pull`，再跑一次 `python client/install_client.py` 即可（會自動清掉舊模組）。**模組包版本和伺服器不一致就進不去**，例如升到 0.2.7（新增 Waystones 傳送石碑與 mc-dog 冒險指引／Better Advancements）一定要重跑。
 
-> OpenCC 裝不起來（例如 macOS 的 Homebrew Python 不允許 `pip --user`）時，腳本只會提醒、照樣完成安裝，只是部分模組會顯示英文；不影響連線。
+> **提醒**：若之前裝過發現**模組介面仍顯示英文**，通常是舊版腳本漏寫 `mod_resources` 順序（讓 Forge 把模組資源壓在繁中資源包上面）或 OpenCC 沒裝成功；請執行 `git pull` 後重跑 `python client/install_client.py` 即可自動修復。
+>
+> **單人世界提醒**：「mc-dog 冒險指引」（按 `L`）與營火／床旁休息回血屬於伺服器資料包，**僅在連線多人伺服器時生效**（開本機單人世界不會載入）。
 
 ## 🔒 Agent 安全守則
 - **不要**開啟 Tailscale 的 Exit Node、Subnet routes、Funnel，也不要改 DNS 設定。
@@ -62,3 +64,5 @@ python client/install_client.py --server 100.x.y.z
 
 ## 其他啟動器
 Prism Launcher、Modrinth App 使用者可到 [Releases](https://github.com/XiaoYuO3O/mc-dog-pack/releases) 下載 `.mrpack` 直接匯入，或以 packwiz 讀取 `pack/pack.toml`。
+
+> `.mrpack` 本身不含繁中資源包 `mc-dog-zh_tw`；使用其他啟動器匯入後，仍需執行一次 `python client/install_client.py --game-dir <你的實例資料夾>`（或自行透過 `client/zh_tw_pack.py` 產生）才會有 100% 繁體中文。

@@ -144,7 +144,7 @@ def build(mods_dir: Path, game_dir: Path) -> tuple[Path, int, int]:
 
 
 def set_options(game_dir: Path) -> None:
-    """options.txt：語言設成 zh_tw，並把繁中資源包放進啟用清單（保留玩家其他設定）。"""
+    """options.txt：語言設成 zh_tw，補齊 vanilla/mod_resources 並把繁中資源包置頂（保留玩家其他設定）。"""
     p = game_dir / "options.txt"
     lines = p.read_text(encoding="utf-8").splitlines() if p.is_file() else []
     entry = f"file/{PACK_NAME}"
@@ -157,13 +157,21 @@ def set_options(game_dir: Path) -> None:
             try:
                 packs = json.loads(ln.split(":", 1)[1])
             except json.JSONDecodeError:
-                packs = ["vanilla"]
-            if entry not in packs:
-                packs.append(entry)  # 清單後面的優先權較高
+                packs = []
+            # 確保 vanilla 與 mod_resources 在最前面，避免 Forge 首開將 mod_resources 塞到最尾端覆蓋繁中
+            rest = [x for x in packs if x not in ("vanilla", "mod_resources", entry)]
+            packs = ["vanilla", "mod_resources", *rest, entry]  # 清單後面的優先權較高
             ln = "resourcePacks:" + json.dumps(packs)
+        elif ln.startswith("incompatibleResourcePacks:"):
+            try:
+                incompat = json.loads(ln.split(":", 1)[1])
+            except json.JSONDecodeError:
+                incompat = []
+            incompat = [x for x in incompat if x != entry]
+            ln = "incompatibleResourcePacks:" + json.dumps(incompat)
         out.append(ln)
     if not seen_lang:
         out.append("lang:zh_tw")
     if not seen_rp:
-        out.append("resourcePacks:" + json.dumps(["vanilla", entry]))
+        out.append("resourcePacks:" + json.dumps(["vanilla", "mod_resources", entry]))
     p.write_text("\n".join(out) + "\n", encoding="utf-8")
