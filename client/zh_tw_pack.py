@@ -126,8 +126,10 @@ def build(mods_dir: Path, game_dir: Path) -> tuple[Path, int, int]:
     if dest.exists():
         shutil.rmtree(dest)
     n_ns = n_keys = 0
+    seen_ns: set[str] = set()
     for jar in sorted(mods_dir.glob("*.jar")):
         for ns, langs in mod_langs(jar).items():
+            seen_ns.add(ns)
             extra = merge_namespace(ns, langs, s2tw)
             if not extra:
                 continue
@@ -137,6 +139,20 @@ def build(mods_dir: Path, game_dir: Path) -> tuple[Path, int, int]:
             n_ns += 1
             n_keys += len(extra)
         convert_books(jar, dest, s2tw)
+    # 補上僅存於伺服器端模組（mods_dir 不含 jar）但有手寫繁中翻譯的命名空間，以通過 check_lang.py
+    if HAND_DIR.is_dir():
+        for hp in sorted(HAND_DIR.glob("*.json")):
+            ns = hp.stem
+            if ns in seen_ns:
+                continue
+            hand = hand_translations(ns)
+            if not hand:
+                continue
+            f = dest / "assets" / ns / "lang" / "zh_tw.json"
+            f.parent.mkdir(parents=True, exist_ok=True)
+            f.write_text(json.dumps(hand, ensure_ascii=False, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+            n_ns += 1
+            n_keys += len(hand)
     meta = {"pack": {"pack_format": PACK_FORMAT, "description": "mc-dog 繁體中文（本機產生）"}}
     dest.mkdir(parents=True, exist_ok=True)
     (dest / "pack.mcmeta").write_text(json.dumps(meta, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
