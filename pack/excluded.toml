@@ -1,23 +1,14 @@
-# rubric 第 3 條的輸入：會讓「死了去撿就好」回來的模組，一律不得進模組包
+# rubric 第 3 條的輸入：會讓死亡不掉落或靈魂綁定回來的模組，一律不得進模組包
+# （rev 5，2026-12-27：使用者明示解禁屍體／墓碑原地保管，維持 keepInventory=false、虛弱期 3 分鐘與倒地互救）
 # 由 scripts/check_pack.py --rules 檢查：slug 黑名單 ＋ 名稱關鍵字（不分大小寫，比對 pw.toml 的 name 與 filename）
 
 slugs = [
-  "corpse",
-  "gravestone-mod",
-  "yigd",
-  "universal-graves",
-  "forgotten-graves",
-  "tombstone",
   "keep-inventory",
   "soulbound",
 ]
 
 keywords = [
-  "grave",
-  "tomb",
-  "corpse",
   "keep inventory",
   "keepinventory",
   "soulbound",
-  "death chest",
 ]

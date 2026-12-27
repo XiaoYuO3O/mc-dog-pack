@@ -16,6 +16,11 @@ hash = "793693a85f3c87d4e899ee0c58deabc53690bf5a70f17343f28fd5063ce8a1e1"
 metafile = true
 
 [[files]]
+file = "mods/baguettelib.pw.toml"
+hash = "e7b55607ea7c054bcff945fd2c17385878086dab03771e365db01e0319eb6a88"
+metafile = true
+
+[[files]]
 file = "mods/balm.pw.toml"
 hash = "92eef137f9ea740673053ec3604ddf3ed197f22fdf5e5da35c8364f88ad31650"
 metafile = true
@@ -38,6 +43,16 @@ metafile = true
 [[files]]
 file = "mods/cold-sweat.pw.toml"
 hash = "1e9ee7fda06b20e7c7fdbc676b8877696d2f830b187b92beacfd61b0c0231a6e"
+metafile = true
+
+[[files]]
+file = "mods/corpse-x-curios-api-compat.pw.toml"
+hash = "e1b2d54498c89565829078d86dba1e647684b3dfda621b7482716a2615594258"
+metafile = true
+
+[[files]]
+file = "mods/corpse.pw.toml"
+hash = "2fba2317a375669ccb1376525d4d4e0d1903cc5dc44fc70dce1d0e3dbb6aacb1"
 metafile = true
 
 [[files]]

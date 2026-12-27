@@ -2,15 +2,15 @@
 
 給 2–5 位朋友一起玩的硬核生存模組包。伺服器由主機架設，朋友透過 **Tailscale** 私人網路連線（不對外開放通訊埠）。
 
-> **📖 完整玩法與 AI Agent 導覽手冊**：請閱讀 [`PLAYER_GUIDE.md`](PLAYER_GUIDE.md)（收錄作者設計理念、完整 37 個模組清單、精確規則數值、5 階段 19 節點冒險路線與 FAQ；也可以整份丟給你的 AI Agent 讓它帶你玩）。
+> **📖 完整玩法與 AI Agent 導覽手冊**：請閱讀 [`PLAYER_GUIDE.md`](PLAYER_GUIDE.md)（收錄作者設計理念、完整 40 個模組清單、精確規則數值、5 階段 19 節點冒險路線與 FAQ；也可以整份丟給你的 AI Agent 讓它帶你玩）。
 
-- **版本**：模組包 **0.2.7**，Minecraft **1.20.1**＋Forge **47.4.29**，共 37 個模組（玩家端裝 36 個，連鎖挖礦只裝在伺服器；全部來自 Modrinth，本倉庫不含任何 jar）
+- **版本**：模組包 **0.2.8**，Minecraft **1.20.1**＋Forge **47.4.29**，共 40 個模組（玩家端裝 37 個，連鎖挖礦與屍體飾品相容只裝在伺服器；全部來自 Modrinth，本倉庫不含任何 jar）
 - **語言**：遊戲預設**繁體中文**（安裝時在你的電腦產生繁中資源包）
 - **材質包**：[Ashen 16x](https://modrinth.com/resourcepack/ashen)（16x 中世紀奇幻風，安裝時自動下載並啟用；不喜歡可在「選項 → 資源包」把它移到左邊停用，不影響連線）
 - **光影與動態光源**：[Complementary Shaders - Reimagined](https://modrinth.com/shader/complementary-reimagined)（搭配 Embeddium＋Oculus，安裝時自動下載並預設開啟；進遊戲按 **`K`** 可隨時一鍵開關光影，不影響連線），另內建 **RyoamicLights** 支援手持火把／發光物品動態照明（關光影時也有效）
-- **生存守則**：溫度（Cold Sweat）＋**四季**（Serene Seasons，夏熱冬冷）＋口渴（Thirst Was Reclaimed，支援空手蹲下右鍵水源喝水，也可用陶碗／玻璃瓶煮沸淨化）；**不能徒手擼樹**（No Tree Punching，要先做燧石工具）；死亡會掉物品
+- **生存守則**：溫度（Cold Sweat）＋**四季**（Serene Seasons，夏熱冬冷）＋口渴（Thirst Was Reclaimed，支援空手蹲下右鍵水源喝水，也可用陶碗／玻璃瓶煮沸淨化）；**不能徒手擼樹**（No Tree Punching，要先做燧石工具）
 - **部位血量**（First Aid）：頭、身體、手、腳分開扣血；**不會自然回血**，只能靠**繃帶／藥品**、**睡覺**（回 25%）或**待在床或點燃的營火 3 格內休息**（脫離戰鬥 10 秒後，每 5 秒回半顆心）；藥水與金蘋果不回血
-- **死亡懲罰**：倒地 120 秒內隊友靠近按住即可救起（Hardcore Revival）；死亡重生後虛弱 3 分鐘（Reliable Requiem）
+- **死亡懲罰與屍體保管**：倒地 120 秒內隊友靠近按住即可救起（Hardcore Revival）；死亡重生後虛弱 3 分鐘（Reliable Requiem）；**Corpse 屍體保管**（含 Curios 飾品欄相容），死亡會在原地留下屍體保存裝備不噴失（右鍵打開屍體可一鍵歸位裝備，按 **`U`** 可查死亡紀錄與座標；仍維持 `keepInventory=false`）
 - **戰鬥與冒險**：Epic Fight 動作戰鬥、YUNG's Better Dungeons、When Dungeons Arise、The Aether、The Undergarden、Biomes O' Plenty、Alex's Caves、Improved Mobs
 - **輔助**：**mc-dog 冒險指引**（按 **`L`** 開啟 5 階段進度樹，搭配 Better Advancements 放大介面，達成里程碑送少量保命補給）、JEI（合成表）、Jade（準心指向方塊／容器／生物顯示詳細資訊）、AppleSkin（滑鼠移到食物／水瓶顯示飽食度與口渴回復量）、**Waystones**（傳送石碑，可跨遠距離或維度傳送）、Xaero 小地圖＋世界地圖（伺服器關閉怪物雷達與洞穴透視）、Nemo's Inventory Sorting（背包整理）、連鎖挖礦（**蹲下**才觸發、一次最多 32 格、只限礦石與原木，且要用對的工具）
 
@@ -40,7 +40,7 @@ git clone https://github.com/XiaoYuO3O/mc-dog-pack.git
 cd mc-dog-pack
 python client/install_client.py
 ```
-腳本會：找 Java 17（優先用啟動器內建的）→ 從 Forge 官方網站安裝 Forge 47.4.29 → 從 Modrinth 下載 36 個模組並核對雜湊 → 產生繁中資源包 `mc-dog-zh_tw` 並把遊戲語言設成繁體中文 → 下載並啟用 Ashen 16x 材質包（排在繁中下面）→ 下載並預設啟用 Complementary Reimagined 光影包（遊戲內按 `K` 可開關）→ 在啟動器新增啟動檔「**mc-dog 硬核伺服器**」（使用獨立遊戲資料夾，不會動到其他模組包）→ 自動從 Tailscale 找到 `xiaoyu` 並加進多人遊戲清單。
+腳本會：找 Java 17（優先用啟動器內建的）→ 從 Forge 官方網站安裝 Forge 47.4.29 → 從 Modrinth 下載 37 個模組並核對雜湊 → 產生繁中資源包 `mc-dog-zh_tw` 並把遊戲語言設成繁體中文 → 下載並啟用 Ashen 16x 材質包（排在繁中下面）→ 下載並預設啟用 Complementary Reimagined 光影包（遊戲內按 `K` 可開關）→ 在啟動器新增啟動檔「**mc-dog 硬核伺服器**」（使用獨立遊戲資料夾，不會動到其他模組包）→ 自動從 Tailscale 找到 `xiaoyu` 並加進多人遊戲清單。
 
 找不到伺服器時，向主機要位址（`100.x.y.z`）後改用：
 ```bash
@@ -53,7 +53,7 @@ python client/install_client.py --server 100.x.y.z
 > 伺服器有白名單：第一次連線前，請把你的 **Minecraft 玩家名稱**告訴主機。
 
 ### 更新模組包
-主機更新後，在本倉庫資料夾執行 `git pull`，再跑一次 `python client/install_client.py` 即可（會自動清掉舊模組）。**模組包版本和伺服器不一致就進不去**，例如升到 0.2.7（新增 Waystones 傳送石碑與 mc-dog 冒險指引／Better Advancements）一定要重跑。
+主機更新後，在本倉庫資料夾執行 `git pull`，再跑一次 `python client/install_client.py` 即可（會自動清掉舊模組）。**模組包版本和伺服器不一致就進不去**，例如升到 0.2.8（新增 Corpse 屍體保管＋Curios 飾品相容）一定要重跑。
 
 > **提醒**：若之前裝過發現**模組介面仍顯示英文**，通常是舊版腳本漏寫 `mod_resources` 順序（讓 Forge 把模組資源壓在繁中資源包上面）或 OpenCC 沒裝成功；請執行 `git pull` 後重跑 `python client/install_client.py` 即可自動修復。
 >
