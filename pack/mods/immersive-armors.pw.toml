@@ -1,0 +1,13 @@
+name = "Immersive Armors"
+filename = "immersive_armors-1.7.3+1.20.1-forge.jar"
+side = "both"
+
+[download]
+url = "https://cdn.modrinth.com/data/eE2Db4YU/versions/dTMWVRD0/immersive_armors-1.7.3%2B1.20.1-forge.jar"
+hash-format = "sha512"
+hash = "a300faedbdf4f5787fc349f0accbf77a400e71c9fa9748c89e5364fc1142cc42f0716d19de27050e05cd07c9be7f59e87075fd74480991a5ad790347d36a526c"
+
+[update]
+[update.modrinth]
+mod-id = "eE2Db4YU"
+version = "dTMWVRD0"

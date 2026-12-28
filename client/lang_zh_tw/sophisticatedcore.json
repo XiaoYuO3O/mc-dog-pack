@@ -1,0 +1,14 @@
+{
+  "gui.sophisticatedcore.upgrades.battery.contents_tooltip": "電量 %s / %s FE",
+  "gui.sophisticatedcore.upgrades.tank.contents_tooltip": "容量 %s / %s mB",
+  "item.sophisticatedcore.storage.tooltip.energy": "%s FE",
+  "item.sophisticatedcore.storage.tooltip.fluid": "%s mB %s",
+  "item.sophisticatedcore.storage.tooltip.fluid_with_capacity": "%s / %s mB %s",
+  "item.sophisticatedcore.storage.tooltip.fluid_xp": "%s 級經驗 %s",
+  "item.sophisticatedcore.storage.tooltip.fluid_xp_with_capacity": "%s / %s 級經驗 %s",
+  "itemGroup.sophisticatedcore": "Sophisticated Core（精妙核心）",
+  "sophisticatedcore.configuration.disabledItems": "停用的模組物品",
+  "sophisticatedcore.configuration.disabledItems.tooltip": "列出要從合成表停用並在創造分頁隱藏的物品 ID，未列出者維持啟用。\n範例：sophisticatedbackpacks:smelting_upgrade",
+  "tooltip.sophisticatedcore.linked_storage.primary_named": "%s (%s)",
+  "tooltip.sophisticatedcore.linked_storage.secondary_named": "%s (%s)"
+}

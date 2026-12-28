@@ -36,8 +36,18 @@ hash = "2bcea8e16d358942a8f8b8cf6e39cc303d90fac29b1b3ecb8033bd214d4afa0f"
 metafile = true
 
 [[files]]
+file = "mods/carry-on.pw.toml"
+hash = "8673d2f10e97653052d83091f50cb19fc955d41ffa36b5c6f688ac9010ea2026"
+metafile = true
+
+[[files]]
 file = "mods/citadel.pw.toml"
 hash = "c7ac7f84731a0ca1fefb3491c3f65c2767afd4be207e094fcb65c4cea99c9549"
+metafile = true
+
+[[files]]
+file = "mods/clumps.pw.toml"
+hash = "903352ffbd84d4b95fed905893f4715d9c3f88ec9fff6fb06f6e359e0b839dc3"
 metafile = true
 
 [[files]]
@@ -66,8 +76,23 @@ hash = "5ec0c37f3f4ad07a40c10376668bca80334ddb7ad2bab06eb4de8f7aac339c8e"
 metafile = true
 
 [[files]]
+file = "mods/enchanting-infuser.pw.toml"
+hash = "5789ad8bb50d419d1b8bb736137a65be4d76296575cfcd5b86997cbf5d52cff5"
+metafile = true
+
+[[files]]
+file = "mods/epic-fight-x-spartan-weaponry.pw.toml"
+hash = "bb9277b5d85555b9db5fdfbc7a40e1806068fa4d56a224e368ef1dfa653f74c1"
+metafile = true
+
+[[files]]
 file = "mods/epic-fight.pw.toml"
 hash = "fe036b31af9d3bd37f8e022b9f73f925080051717da8fd495749cd467603d7cd"
+metafile = true
+
+[[files]]
+file = "mods/ferrite-core.pw.toml"
+hash = "902bac905b93271f02bd0951a22bac06a3da24f5c237fcaeb469e14a7679e508"
 metafile = true
 
 [[files]]
@@ -86,6 +111,11 @@ hash = "be0a26c2d56b248b23bb07d23719c3bc654a5b34744103ee34c705b06a91f051"
 metafile = true
 
 [[files]]
+file = "mods/immersive-armors.pw.toml"
+hash = "46bb5b122ff57e653e0f2f56932f6b07b6881052eddc5a80d708bc698f29d153"
+metafile = true
+
+[[files]]
 file = "mods/improved-mobs.pw.toml"
 hash = "5aa379ba6fe1ebdda8bbe5f5af6a333cf9262ec63fd67ca41febcc885ac2d70f"
 metafile = true
@@ -101,6 +131,11 @@ hash = "3800e75f8e663c44bb5714d3400d0edfb751163494eaf1db05b57ebd7af46e93"
 metafile = true
 
 [[files]]
+file = "mods/just-enough-resources-jer.pw.toml"
+hash = "02977d28acd2089c39dbe5b65fd08e78094fb650b4afc810f757cb5cea1fbda8"
+metafile = true
+
+[[files]]
 file = "mods/mezzconfig.pw.toml"
 hash = "1ec6404bf7c852cb2c98979ca7e9dfe0db83c88b5a5ac4df4eb62a51b632c6d9"
 metafile = true
@@ -108,6 +143,11 @@ metafile = true
 [[files]]
 file = "mods/mob-ai-tweaks.pw.toml"
 hash = "d6291c28b8831540c630628cb16edeccb70699d6a17cc87de1b36c9a533b0c49"
+metafile = true
+
+[[files]]
+file = "mods/mouse-tweaks.pw.toml"
+hash = "679fa8f3b49b9ed3fbcb29d6ccdb99bce465faa01f9cec000464ac8d4fbe134f"
 metafile = true
 
 [[files]]
@@ -131,6 +171,11 @@ hash = "f83b253ca6a8e6f2f847952704da0e1fb00e65cbb10b7c9cb15d1a1780618da0"
 metafile = true
 
 [[files]]
+file = "mods/puzzles-lib.pw.toml"
+hash = "26569e19bf9fb02bf38c8870b65158912d2bc024a6d78af3647257c7f8fe50d1"
+metafile = true
+
+[[files]]
 file = "mods/reliable-requiem.pw.toml"
 hash = "1cd37584374b5e4433508e2f72f43aeca1e619db1ef0ed399db3bdc4f48615bd"
 metafile = true
@@ -148,6 +193,21 @@ metafile = true
 [[files]]
 file = "mods/server-side-vein-miner.pw.toml"
 hash = "e2d30e29b91f8c52a567bcfd51dbd741f7d3beaeb5fb8cc44868a556c8bb939d"
+metafile = true
+
+[[files]]
+file = "mods/sophisticated-backpacks.pw.toml"
+hash = "a52e20488f751c567c640b50767fa2de657fc4cb63105520cdd10c9c1d439c60"
+metafile = true
+
+[[files]]
+file = "mods/sophisticated-core.pw.toml"
+hash = "9b1b7b121d3e68fc3c19555d1d4470c901ed0c90e2f9ec0995ba82306ca8ecd0"
+metafile = true
+
+[[files]]
+file = "mods/spartan-weaponry.pw.toml"
+hash = "2245f3d120ab366a525dd63f07d83bcb879a410fe973db60c189d24395212279"
 metafile = true
 
 [[files]]

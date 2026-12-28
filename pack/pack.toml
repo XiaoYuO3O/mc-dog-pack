@@ -1,12 +1,12 @@
 name = "mc-dog"
 author = "XiaoYuO3O"
-version = "0.2.8"
+version = "0.3.0"
 pack-format = "packwiz:1.1.0"
 
 [index]
 file = "index.toml"
 hash-format = "sha256"
-hash = "20235bdca9351fb0f0a8a0d422a067cdbc3eb928f13f0c9cae16b5f655ba3e55"
+hash = "cc23f4b505e3ddf6b38dc38e29950afaced0af6126fb9b83c55a05dd78c3268a"
 
 [versions]
 forge = "47.4.29"

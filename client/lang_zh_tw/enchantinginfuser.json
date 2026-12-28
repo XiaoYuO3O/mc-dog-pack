@@ -1,0 +1,4 @@
+{
+  "gui.enchantinginfuser.tooltip.change": "%s -> %s",
+  "gui.enchantinginfuser.tooltip.current_enchanting_power": "目前 %s：%s / %s"
+}

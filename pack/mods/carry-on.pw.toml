@@ -1,0 +1,13 @@
+name = "Carry On"
+filename = "carryon-forge-1.20.1-2.1.6.jar"
+side = "both"
+
+[download]
+url = "https://cdn.modrinth.com/data/joEfVgkn/versions/ZB4PFIjQ/carryon-forge-1.20.1-2.1.6.jar"
+hash-format = "sha512"
+hash = "836e4da2686e3c2883ce5c8238877720a3dfc939e1af589af420450365f24bd33afcc1a3c2a96d8636f0110a75be4d3854cd055bdf73f9a5809daa7a731a4ca2"
+
+[update]
+[update.modrinth]
+mod-id = "joEfVgkn"
+version = "ZB4PFIjQ"

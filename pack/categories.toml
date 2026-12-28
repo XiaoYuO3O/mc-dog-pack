@@ -21,6 +21,11 @@ recipe_viewer = ["jei"]
 minimap = ["xaeros-minimap", "xaeros-world-map"]
 inventory_sorting = ["nemos-inventory-sorting"]
 vein_mining = ["server-side-vein-miner"]
+equipment = ["immersive-armors", "spartan-weaponry", "epic-fight-x-spartan-weaponry"]
+backpack = ["sophisticated-backpacks"]
+carry = ["carry-on"]
+qol_perf = ["mouse-tweaks", "clumps", "ferrite-core", "just-enough-resources-jer"]
+enchanting = ["enchanting-infuser"]
 
 [labels]
 temperature = "溫度"
@@ -39,3 +44,8 @@ recipe_viewer = "合成表查看"
 minimap = "小地圖（公平模式）"
 inventory_sorting = "背包整理"
 vein_mining = "連鎖挖礦（限制版）"
+equipment = "裝備與武器擴充"
+backpack = "背包擴充（禁防火防爆）"
+carry = "搬運方塊與生物（黑名單保護）"
+qol_perf = "介面與效能最佳化"
+enchanting = "自選附魔詞條"

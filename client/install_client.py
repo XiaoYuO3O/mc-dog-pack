@@ -391,6 +391,37 @@ def enable_thirst_hand_drinking(game_dir: Path) -> None:
     log("設定", "已啟用空手蹲下喝水（canDrinkByHand = true，副手可持盾牌：DrinkBothHandNeeded = false）")
 
 
+def disable_epicfight_health_bar(game_dir: Path) -> None:
+    """關閉 Epic Fight 頭頂血條以避開夜魅坐騎 NPE 閃退（血量改由 Jade 顯示）。"""
+    cfg = game_dir / "config" / "epicfight-client.toml"
+    cfg.parent.mkdir(parents=True, exist_ok=True)
+    if not cfg.is_file():
+        with cfg.open("w", encoding="utf-8", newline="\n") as fh:
+            fh.write('[ingame]\n\thealth_bar_show_option = "NONE"\n')
+    else:
+        text = cfg.read_text(encoding="utf-8")
+        if re.search(r"(?m)^\s*health_bar_show_option\s*=", text):
+            new_text = re.sub(
+                r'(?m)^(\s*health_bar_show_option\s*=\s*)"[^"]*"',
+                r'\1"NONE"',
+                text,
+            )
+        elif re.search(r"(?m)^\s*\[ingame\]\s*$", text):
+            new_text = re.sub(
+                r"(?m)^(\s*\[ingame\]\s*)$",
+                r'\1\n\thealth_bar_show_option = "NONE"',
+                text,
+                count=1,
+            )
+        else:
+            sep = "" if text.endswith("\n") or not text else "\n"
+            new_text = f'{text}{sep}\n[ingame]\n\thealth_bar_show_option = "NONE"\n'
+        if new_text != text:
+            with cfg.open("w", encoding="utf-8", newline="\n") as fh:
+                fh.write(new_text)
+    log("設定", '已關閉 Epic Fight 頭頂血條（health_bar_show_option = "NONE"，血量改由 Jade 顯示）')
+
+
 # ---------- 繁體中文 ----------
 OPENCC_SPEC = "opencc==1.4.2"  # 官方 BYVoid/OpenCC（Apache-2.0）
 
@@ -537,6 +568,7 @@ def main() -> int:
     sync_resourcepacks(a.game_dir)
     sync_shaderpacks(a.game_dir)
     enable_thirst_hand_drinking(a.game_dir)
+    disable_epicfight_health_bar(a.game_dir)
     add_profile(a.mc_dir, version_id, a.game_dir, a.xmx)
     ip = a.server or find_server_via_tailscale(a.server_host)
     if ip:

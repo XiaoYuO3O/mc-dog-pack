@@ -1,0 +1,9 @@
+{
+  "_comment": "#月相",
+  "jer.config.hiddenTabs.description": "JER 新增的分頁包含 'dungeon'（地牢）、'enchantment'（附魔）、'mob'（生物）、'villager'（村民）、'worldgen'（世界生成）與 'plant'（植物）",
+  "jer.config.hiddenTabs.title": "隱藏 JER 新增的分頁",
+  "jer.config.showDevData.description": "主要供整合包開發者使用，包含每個區塊平均方塊數、實體 ID 等資訊",
+  "jer.config.showDevData.title": "顯示額外資訊",
+  "jer.of": "之",
+  "jer.villager.poi": "工作站點"
+}

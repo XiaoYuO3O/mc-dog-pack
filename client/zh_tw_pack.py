@@ -27,9 +27,18 @@ LANG_RE = re.compile(r"^assets/([^/]+)/lang/(en_us|zh_tw|zh_cn)\.json$")
 
 def _read_lang(raw: bytes) -> dict[str, str]:
     try:
-        data = json.loads(raw.decode("utf-8-sig"))
-    except (UnicodeDecodeError, json.JSONDecodeError):
+        text = raw.decode("utf-8-sig")
+    except UnicodeDecodeError:
         return {}
+    try:
+        data = json.loads(text)
+    except json.JSONDecodeError:
+        cleaned = re.sub(r"(?m)^\s*//.*$", "", text)
+        cleaned = re.sub(r",(\s*[}\]])", r"\1", cleaned)
+        try:
+            data = json.loads(cleaned)
+        except json.JSONDecodeError:
+            return {}
     return {k: v for k, v in data.items() if isinstance(k, str) and isinstance(v, str)} if isinstance(data, dict) else {}
 
 
