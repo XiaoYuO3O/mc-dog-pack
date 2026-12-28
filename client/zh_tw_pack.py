@@ -2,8 +2,8 @@
 """mc-dog 繁體中文資源包產生器（在每位玩家自己的電腦上執行，不散布模組作者的翻譯）。
 
 每個模組、每個命名空間的 zh_tw 依序採用：
-  1. 模組 jar 內建的 zh_tw.json（作者官方翻譯，資源包不覆蓋）
-  2. mc-dog 手寫翻譯 client/lang_zh_tw/<命名空間>.json
+  1. mc-dog 手寫翻譯 client/lang_zh_tw/<命名空間>.json（最優先，便於修正官方錯字或加上 UI 操作提示）
+  2. 模組 jar 內建的 zh_tw.json（含中文才算官方翻譯）
   3. 模組 jar 內建 zh_cn.json 經 OpenCC（s2twp：簡轉繁＋台灣慣用詞）轉換
 產出資源包 <遊戲資料夾>/resourcepacks/mc-dog-zh_tw/，語言檔在 Minecraft 會跟 jar 內的逐鍵合併。
 
@@ -76,17 +76,17 @@ def is_chinese(text: str) -> bool:
 def merge_namespace(ns: str, langs: dict[str, dict[str, str]], s2tw=None) -> dict[str, str]:
     """回傳資源包要補上的 zh_tw 鍵。
 
-    jar 內建 zh_tw 只有「含中文」才算官方翻譯、不覆蓋；有些模組的 zh_tw.json 直接放英文原文
-    （例如 Epic Fight、First Aid），這種當成沒翻，改用手寫翻譯或簡中轉繁。
+    手寫翻譯最優先（可修正官方錯字或加上 UI 操作提示）；其次才是含中文的 jar 內建 zh_tw。
+    有些模組的 zh_tw.json 直接放英文原文（例如 Epic Fight、First Aid），這種當成沒翻，改用簡中轉繁。
     """
     en, tw, cn = langs.get("en_us", {}), langs.get("zh_tw", {}), langs.get("zh_cn", {})
     hand = hand_translations(ns)
     extra: dict[str, str] = {}
     for key in en:
-        if key in tw and is_chinese(tw[key]):
-            continue
         if key in hand:
             extra[key] = hand[key]
+        elif key in tw and is_chinese(tw[key]):
+            continue
         elif key in cn and s2tw is not None and is_chinese(cn[key]):
             extra[key] = s2tw(cn[key])
     return extra
